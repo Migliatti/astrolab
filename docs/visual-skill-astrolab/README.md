@@ -26,7 +26,7 @@ Sobre a cena escura do canvas (#03050c, fundo efetivo ≈ rgb(3, 8, 21)):
 | B verde | #cfe9d9: 15,53:1 | #8dffb0: 16,25:1 |
 | C ciano | #cfe6ef: 15,44:1 | #7fe3ff: 13,65:1 |
 
-Sobre cena branca (pior caso, fundo efetivo ≈ rgb(53, 58, 69)), a variação A: texto **8,33:1** e destaque **8,98:1**. Não há um limite de cena clara abaixo de 4,5:1 na faixa de luminância de 0 a 255, porque o overlay de 80% já escurece o fundo. O teste `src/styles.test.js` recalcula esses valores a partir dos tokens do CSS.
+Sobre cena branca (pior caso, fundo efetivo ≈ rgb(53, 58, 69)), a variação A: texto **8,33:1** e destaque **8,98:1**. Sobre branco puro (pior caso), o texto dá 8,33:1 e o destaque 8,98:1, acima de 4,5:1. O teste `src/styles.test.js` recalcula esses valores a partir dos tokens do CSS.
 
 **Divergência com a nota de revisão.** A nota pedia texto cerca de 11,7:1 e destaque cerca de 5,5:1. Não consegui reproduzir esses números com o fundo rgb(3 9 23 / 80%) sobre a cena: a conta dá 14,67:1 e 15,81:1 (escura) e 8,33:1 e 8,98:1 (branca). Se o revisor usou outro fundo ou outra fórmula, a diferença precisa ser conferida. Os números aqui seguem a fórmula do WCAG.
 
