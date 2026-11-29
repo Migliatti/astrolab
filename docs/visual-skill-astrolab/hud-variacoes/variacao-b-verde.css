@@ -31,8 +31,7 @@
   display: contents;
 }
 
-.scene-readout__entries dt::before {
-  content: '$ ';
+.scene-readout__prompt {
   color: var(--hud-accent);
 }
 

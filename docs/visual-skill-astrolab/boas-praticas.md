@@ -13,7 +13,7 @@ Legenda das fontes: **[F]** documentação oficial ou de padrão, lida nesta rod
 | [F] | WCAG 2.2, 2.1.1 Keyboard, A | https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html | 29/11/2026 | Tudo operável pelo teclado. |
 | [F] | WCAG 2.2, 2.4.3 Focus Order, A | https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html | 29/11/2026 | Ordem de foco que preserve o sentido. |
 | [F] | WCAG 2.2, 2.3.3 Animation from Interactions, AAA | https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html | 29/11/2026 | Animação por interação deve poder ser desligada. |
-| [F] | web.dev, "Accessible tap targets" | https://web.dev/articles/accessible-tap-targets | 29/11/2026 | Documentação do Google. Traz 48 px e 8 px de espaçamento. A página lista cinco autores e não traz data. |
+| [F] | web.dev, "Accessible tap targets" | https://web.dev/articles/accessible-tap-targets | 29/11/2026 | Documentação do Google, última atualização em 31/03/2020 ("Last updated 2020-03-31 UTC"; metadado dateModified: 2020-03-31). Traz 48 px e 8 px de espaçamento. A página é de 2020 e lista cinco autores, sem indicar quem escreveu o trecho. |
 | [B] | NN/g, "Minimize Cognitive Load to Maximize Usability" (Kathryn Whitenton) | https://www.nngroup.com/articles/minimize-cognitive-load/ | 29/11/2026 | Publicado em 22/12/2013. Artigo de consultoria, não é norma. |
 | [B] | NN/g, "10 Usability Heuristics for User Interface Design" | https://www.nngroup.com/articles/ten-usability-heuristics/ | 29/11/2026 | Publicado em 24/04/1994, revisado em 30/01/2024. Usadas as heurísticas 1, 3 e 6. |
 | [NV] | Apple Human Interface Guidelines (accessibility, layout, buttons) | developer.apple.com/design/human-interface-guidelines | 29/11/2026 | As páginas abriram só com o título (conteúdo carregado por JavaScript). O número de 44 pt não foi confirmado nesta rodada. |
@@ -72,6 +72,8 @@ Não foram lidas nesta rodada: o critério 1.4.3 (contraste) e o 1.4.11 (contras
 | Prática | Fonte | Aplicado | Onde | Ficou de fora |
 |---|---|---|---|---|
 | Reduzir ruído visual e usar um padrão conhecido | NN/g, carga cognitiva [B] | Sim. Leitura de dados com uma moldura, colunas alinhadas e um prompt por linha, em vez de texto corrido. Mesmo texto. | `src/index.css`: `.scene-readout` e `.scene-readout__entries`. | Não se reduziu o conteúdo. O brief manda manter os textos. |
+| Rótulo curto na tela, texto completo para leitor de tela e dica | Boa prática do brief (rótulo completo acessível); NN/g, carga cognitiva [B] | Sim. `dist_sol` na tela (`aria-hidden`), "Distância média do Sol" em texto oculto e em `title`. | `src/utils/hudLabels.js` e `SceneReadout.jsx`. Cobertura de todos os rótulos do catálogo em teste. | Os rótulos do painel do destino continuam completos. |
+| Contraste sobre o fundo real | Skill visual-sites-lazarus, regra 4 (4,5:1); WCAG 1.4.3 [NV] (não lido nesta rodada) | Sim. O fundo do HUD é rgb(3 9 23 / 80%) sobre a cena. Texto e destaque passam 4,5:1 sobre cena escura (14,67:1 e 15,81:1) e sobre cena branca (8,33:1 e 8,98:1). | `src/styles.test.js` recalcula a partir dos tokens. | Pixels reais atrás do HUD não foram medidos. |
 | Ver o que pode ser feito, sem lembrar | NN/g, heurística 6 [B] | Sim. A lista mostra todos os destinos com o tipo, e "Você está em" fica visível. | `NavSidebar.jsx`. | - |
 | Status visível | NN/g, heurística 1 [B] | Sim, já existia. A viagem mostra "Viajando para..." em `role="status"`. | `TravelOverlay.jsx`. | - |
 

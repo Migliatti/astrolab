@@ -93,6 +93,9 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
   const cardRef = useRef(null)
   const tabRef = useRef(null)
   const headingRef = useRef(null)
+  const hintRef = useRef(null)
+  // Qual controle abriu o painel ('tab' ou 'hint'). Guardar o nó não serve:
+  // ao expandir o cartão desmonta, e o nó antigo sai do DOM.
   const openerRef = useRef(null)
   const previousModeRef = useRef(panel.mode)
   const [isSummaryOpen, setIsSummaryOpen] = useState(false)
@@ -111,8 +114,8 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
       ?.scrollIntoView({ block: 'start' })
   }, [panel.mode, panel.focusSectionId, destination.id])
 
-  // Foco entra no painel ao abrir e volta a quem o abriu ao fechar (Fechar ou
-  // Esc). Se esse botão não existe mais, volta à aba do destino.
+  // Foco entra no painel ao abrir e volta ao controle que o abriu (o resumo
+  // 'Ver painel completo' ou a aba do destino) ao fechar, por Fechar ou Esc.
   useEffect(() => {
     const previousMode = previousModeRef.current
     previousModeRef.current = panel.mode
@@ -121,14 +124,13 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
       headingRef.current?.focus({ preventScroll: true })
     }
     if (panel.mode === 'card' && previousMode === 'expanded') {
-      const opener = openerRef.current
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
-      else tabRef.current?.focus()
+      const target = openerRef.current === 'hint' && hintRef.current ? hintRef.current : tabRef.current
+      target?.focus()
     }
   }, [panel.mode])
 
-  function expand() {
-    openerRef.current = document.activeElement
+  function expand(opener) {
+    openerRef.current = opener
     onExpand()
   }
 
@@ -155,7 +157,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
           ref={tabRef}
           type="button"
           className="destination-card__tab"
-          onClick={() => (isSummaryOpen ? expand() : setIsSummaryOpen(true))}
+          onClick={() => (isSummaryOpen ? expand('tab') : setIsSummaryOpen(true))}
         >
           {content.header.name}
         </button>
@@ -169,7 +171,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
                 </span>
               ))}
             </span>
-            <button type="button" className="destination-card__hint" onClick={expand}>
+            <button ref={hintRef} type="button" className="destination-card__hint" onClick={() => expand('hint')}>
               Ver painel completo
             </button>
           </div>

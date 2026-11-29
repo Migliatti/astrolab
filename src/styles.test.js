@@ -44,6 +44,33 @@ function token(name) {
 
 const BG = [5, 7, 15]
 
+// Fundo efetivo do HUD: o token --hud-bg (rgb com alfa) composto sobre a cena.
+function hudBackdrop(scene) {
+  const m = code.match(/--hud-bg:\s*rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/)
+  expect(m, '--hud-bg').not.toBeNull()
+  const [r, g, b, a] = m.slice(1).map(Number)
+  const alpha = a / 100
+  return [r, g, b].map((c, i) => c * alpha + scene[i] * (1 - alpha))
+}
+
+describe('contraste sobre o fundo real do HUD (overlay de 80% sobre a cena)', () => {
+  // Cena escura do canvas (#03050c) e cena branca, o pior caso (estrelas e halos).
+  const DARK_SCENE = [3, 5, 12]
+  const WHITE_SCENE = [255, 255, 255]
+
+  it('texto e destaque passam 4.5 sobre a cena escura', () => {
+    const backdrop = hudBackdrop(DARK_SCENE)
+    expect(ratio(token('--hud-text'), backdrop)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(token('--color-accent'), backdrop)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('também sobre cena branca o texto e o destaque passam 4.5', () => {
+    const backdrop = hudBackdrop(WHITE_SCENE)
+    expect(ratio(token('--hud-text'), backdrop)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(token('--color-accent'), backdrop)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 describe('HUD em estética de terminal (correção de 29/11/2026)', () => {
   it('texto, texto secundário e destaque têm contraste >= 4.5 no fundo da cena', () => {
     for (const name of ['--hud-text', '--hud-muted']) {
