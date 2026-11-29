@@ -112,12 +112,12 @@ function App() {
         />
         <button
           type="button"
-          className="settings-toggle"
+          className="settings-toggle hud-button"
           onClick={() => setIsSettingsOpen(true)}
         >
           Configurações
         </button>
-        <button type="button" className="help-toggle" onClick={() => setOnboarding(reopenOnboarding())}>
+        <button type="button" className="help-toggle hud-button" onClick={() => setOnboarding(reopenOnboarding())}>
           Ajuda
         </button>
       </header>

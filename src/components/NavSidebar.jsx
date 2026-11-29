@@ -49,7 +49,7 @@ export function NavSidebar({
       <button
         ref={toggleRef}
         type="button"
-        className="nav-toggle"
+        className="nav-toggle hud-button"
         aria-expanded={isOpen}
         aria-controls="nav-sidebar"
         onClick={onToggle}
@@ -57,7 +57,7 @@ export function NavSidebar({
         Navegação
       </button>
       {isOpen && (
-        <div id="nav-sidebar" className="nav-sidebar">
+        <div id="nav-sidebar" className="nav-sidebar hud-surface hud-surface--solid">
           <div className="nav-sidebar__header">
             <p className="nav-sidebar__location">
               Você está em: <strong>{currentLocation?.name}</strong>
@@ -71,6 +71,7 @@ export function NavSidebar({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            className="hud-input"
             placeholder="Busque um destino"
             aria-label="Buscar destino"
           />
@@ -91,7 +92,7 @@ export function NavSidebar({
                 </button>
               )
             }) : (
-              <p className="search-empty">Nenhum destino do catálogo corresponde a esta busca.</p>
+              <p className="search-empty hud-label">Nenhum destino do catálogo corresponde a esta busca.</p>
             )}
           </div>
           {currentLocationId !== 'earth' && (

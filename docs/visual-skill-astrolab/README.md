@@ -2,6 +2,34 @@
 
 Esta rodada corrige o HUD da rodada 1. A correção do Gabriel mandou um HUD novo, com estética de terminal, e não a volta ao visual antigo. O conteúdo científico e os textos não mudaram.
 
+## HUD total: terminal âmbar em toda a interface (29/11/2026)
+
+Brief: `lazarus/frentes/sites-para-clientes/tarefas/brief-astrolab-hud-total-2026-11-29.md`. Inventário (antes e depois, com capturas por componente): `inventario-hud.md`. Capturas: `hud-total/<componente>-desktop.png` e `hud-total/<componente>-celular.png` (1440×900 e 390×844).
+
+**Tokens e classes centrais** (em `src/index.css`):
+- Tokens: `--font-hud` (JetBrains Mono), `--font-sans` (Inter, só texto longo), `--hud-text`, `--hud-muted`, `--hud-accent`, `--hud-link`, `--hud-frame` (moldura), `--hud-bg` (superfície 80%), `--hud-bg-solid` (95%), `--hud-bg-hover`, `--hud-backdrop`, `--hud-blur`, `--hud-radius` (0).
+- Classes: `.hud-surface` (superfície; `.hud-surface--solid` para lista longa), `button` e `.hud-button` (mesmo estilo, alvo ≥ 44 px), `.hud-label`, `.hud-prose` (Inter), `.hud-input`, `.hud-backdrop`.
+- Os tokens `--glass-*` e `--font-mono` foram removidos. Nenhum componente declara fundo ou moldura próprios (testado). Nenhuma cor escrita direto nas regras de componente (testado).
+- Componentes que usam as classes: barra de controles, leitura de dados (e botão recolher), cartão, painel completo, fórmula, navegação (com local atual), busca e sugestões, configurações, onboarding, aviso de viagem, rótulo de passagem e rótulo do corpo na cena.
+
+**Justificativa da Inter:** só em `.hud-prose` (parágrafos do painel e do onboarding, notas e impacto do destino), porque parágrafos de 3 a 6 linhas em mono de largura fixa leem pior. Rótulos e dados ficam em mono.
+
+**Contraste (testes em `src/styles.test.js`, sobre o fundo real: overlay sobre cena escura e branca):**
+- Superfície `--hud-bg` (80%): texto, notas, destaque e link ≥ 4,5:1 nos dois casos.
+- Botão `--hud-bg-solid` (95%) e hover `--hud-bg-hover` (85%): texto e destaque ≥ 4,5:1 nos dois casos.
+- Alto contraste (97%): texto e notas ≥ 4,5:1 nos dois casos.
+
+**Medido de novo em 390 e 360 px (Playwright, toque emulado):**
+- Alvos: 118 medições em 7 estados. Nenhum alvo menor que 44 px.
+- Sobreposição: nenhum alvo visível coberto pela barra ou pelo painel. Os casos listados abaixo são de camadas modais (diálogos cobrem a tela de propósito) ou de conteúdo rolado: "Earth Fact Sheet" no painel de 360 px fica cortado pela borda do corpo rolável, e a parte visível (660–673 px) está acima da barra (683 px); "Mostrar fórmula" está rolado para fora da tela.
+- Teclado: Tab em ordem (Navegação, Configurações, Ajuda, leitura, cartão); onboarding e configurações prendem o Tab; Esc fecha cada camada e devolve o foco (Ajuda, Navegação, "Ver painel completo", Configurações).
+- Gestos: arrastar no painel rola o painel e não a página; arrastar na cena começa no canvas; `touch-action` none.
+- Reduzir movimento: cursor da leitura e o efeito de pressionar param com `data-reduced-motion='on'`.
+- Testes: 35 arquivos, 248 testes passam; build passa; lint com 16 avisos antigos (sem erros).
+- Conteúdo científico intacto: `git diff main -- src/content` vazio.
+
+**Não verificado:** alto contraste visualmente (sem captura); aparelho real e Safari; leitor de tela; zoom 200%; o rótulo de passagem no celular foi capturado em ponteiro fino (no celular de toque ele não aparece, porque depende de hover).
+
 ## Mudanças da rodada 2
 1. **HUD novo, estética de terminal.** A leitura de dados e os botões do topo usam JetBrains Mono (OFL 1.1, em `public/fonts`, com o texto da licença em `public/fonts/LICENSE-JetBrainsMono.txt`). As linhas viram colunas alinhadas com `tabular-nums`, o cursor pisca e para com "reduzir movimento". Uma cor de destaque (#ffe38a, a mesma do foco e da seleção).
 2. **Rótulos curtos só na apresentação.** `src/utils/hudLabels.js` troca o rótulo na tela (ex.: "Distância média do Sol" → `dist_sol`). O conteúdo em `src/content` não muda. O texto completo fica num trecho oculto para o leitor de tela (`visually-hidden`), e aparece como dica ao passar o mouse (`title`). O mapa cobre todos os rótulos do catálogo, e um teste garante isso.

@@ -143,48 +143,104 @@ describe('gestos no celular', () => {
   })
 })
 
-// Fundo de um token rgb(r g b / a%) composto sobre uma cena (sem o blur).
-function compositeToken(name, scene) {
-  const m = code.match(new RegExp(`${name}:\\s*rgb\\((\\d+) (\\d+) (\\d+) / (\\d+)%\\)`))
+// Corpo de uma regra CSS pelo seletor exato (primeira ocorrência).
+function ruleBody(selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const m = code.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`))
+  expect(m, selector).not.toBeNull()
+  return m[1]
+}
+
+// Cor rgb(r g b / a%) de uma variável dentro de um corpo de regra.
+function rgbToken(body, name) {
+  const m = body.match(new RegExp(`${name}:\\s*rgb\\((\\d+) (\\d+) (\\d+) / (\\d+)%\\)`))
   expect(m, name).not.toBeNull()
-  const [r, g, b, a] = m.slice(1).map(Number)
+  return m.slice(1).map(Number)
+}
+
+// Fundo efetivo: o overlay (rgb com alfa) composto sobre a cena.
+function over([r, g, b, a], scene) {
   const alpha = a / 100
   return [r, g, b].map((c, i) => c * alpha + scene[i] * (1 - alpha))
 }
 
-describe('coerência do HUD nos painéis (correção de 29/11/2026, rodada 3)', () => {
-  const DARK = [3, 5, 12]
-  const WHITE = [255, 255, 255]
+const DARK = [3, 5, 12]
+const WHITE = [255, 255, 255]
+const ROOT = ruleBody(':root')
+const HIGH = ruleBody(":root[data-contrast='high']")
 
-  it('texto dos painéis de vidro passa 4.5 sobre cena escura e cena branca (vidro a 72%)', () => {
-    for (const scene of [DARK, WHITE]) {
-      const backdrop = compositeToken('--glass-bg', scene)
-      for (const name of ['--color-text', '--glass-text-muted', '--color-accent']) {
-        expect(ratio(token(name), backdrop), `${name} sobre ${scene}`).toBeGreaterThanOrEqual(4.5)
+describe('contraste dos tokens do HUD sobre o fundo real (overlay sobre cena escura e branca)', () => {
+  const pairs = [
+    ['superfície --hud-bg', '--hud-bg', ['--hud-text', '--hud-muted', '--hud-accent', '--hud-link']],
+    ['botão --hud-bg-solid', '--hud-bg-solid', ['--hud-text', '--hud-accent']],
+    ['hover --hud-bg-hover', '--hud-bg-hover', ['--hud-text', '--hud-accent']],
+  ]
+  for (const [label, bgName, textNames] of pairs) {
+    it(`${label}: texto e destaque passam 4.5 sobre cena escura e branca`, () => {
+      const bgToken = rgbToken(ROOT, bgName)
+      for (const scene of [DARK, WHITE]) {
+        const backdrop = over(bgToken, scene)
+        for (const name of textNames) {
+          const color = name === '--hud-link' ? hexRgb('9fd0ff') : name === '--hud-accent' ? token('--color-accent') : token(name)
+          expect(ratio(color, backdrop), `${name} sobre ${bgName}`).toBeGreaterThanOrEqual(4.5)
+        }
       }
-      // Link e títulos de seção usam tons fixos.
-      expect(ratio(hexRgb('9fd0ff'), backdrop)).toBeGreaterThanOrEqual(4.5)
-      expect(ratio(hexRgb('c8d5ee'), backdrop)).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+
+  it('alto contraste: texto e notas passam 4.5 sobre o fundo (97%), na cena escura e na branca', () => {
+    const bgToken = rgbToken(HIGH, '--hud-bg')
+    const muted = hexRgb('ccd5ea')
+    for (const scene of [DARK, WHITE]) {
+      expect(ratio(token('--hud-text'), over(bgToken, scene))).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(muted, over(bgToken, scene))).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})
+
+describe('componentes usam só as classes centrais (sem estilo de superfície duplicado)', () => {
+  const surfaces = [
+    '.destination-card', '.destination-panel', '.nav-sidebar', '.scene-readout',
+    '.travel-status', '.hover-label', '.body-label', '.onboarding', '.settings-panel',
+  ]
+
+  it('nenhum componente de superfície declara fundo ou moldura próprios', () => {
+    for (const selector of surfaces) {
+      const d = declarations(selector)
+      expect(d.background, selector).toBeUndefined()
+      expect(d.border, selector).toBeUndefined()
     }
   })
 
-  it('texto secundário do HUD (notas) passa 4.5 também sobre cena branca (overlay a 80%)', () => {
-    const backdrop = compositeToken('--hud-bg', WHITE)
-    expect(ratio(token('--hud-muted'), backdrop)).toBeGreaterThanOrEqual(4.5)
+  it('a classe central define fonte, fundo e moldura do HUD', () => {
+    const d = declarations('.hud-surface')
+    expect(d['font-family']).toMatch(/var\(--font-hud\)/)
+    expect(d.background).toMatch(/var\(--hud-bg\)/)
+    expect(d.border).toMatch(/var\(--hud-frame\)/)
   })
 
-  it('cartão, aba e painel usam a mono do HUD; textos corridos ficam na Inter', () => {
-    for (const selector of ['.destination-card', '.destination-panel', '.nav-sidebar']) {
-      expect(declarations(selector)['font-family'], selector).toMatch(/var\(--font-hud\)/)
-    }
-    expect(declarations('.destination-panel__section p')['font-family']).toMatch(/var\(--font-sans\)/)
+  it('botões usam o mesmo estilo central, com alvo de 44 px', () => {
+    const d = declarations('button')
+    expect(d['font-family']).toMatch(/var\(--font-hud\)/)
+    expect(d.background).toMatch(/var\(--hud-bg-solid\)/)
+    expect(toPx(d['min-height'])).toBeGreaterThanOrEqual(44)
   })
 
-  it('moldura fina de todos os painéis é a do HUD', () => {
-    expect(declarations('.destination-surface').border).toMatch(/var\(--hud-frame\)/)
-    expect(declarations('.nav-sidebar')['border-right']).toMatch(/var\(--hud-frame\)/)
+  it('a Inter fica só em texto corrido longo (.hud-prose e impacto do destino)', () => {
+    expect(declarations('.hud-prose')['font-family']).toMatch(/var\(--font-sans\)/)
+    expect(declarations('.destination-panel__impact')['font-family']).toMatch(/var\(--font-sans\)/)
   })
 
+  it('fora dos tokens não há cor escrita direto (hexadecimal ou rgb) nas regras de componente', () => {
+    const body = code.replace(/:root(\[[^\]]*\])?\s*\{[^}]*\}/g, '').replace(/@font-face\s*\{[^}]*\}/g, '')
+    const literal = [...body.matchAll(/(color|background|border[a-z-]*|outline|fill|accent-color)\s*:\s*([^;}]*)/g)]
+      .filter(([, , value]) => /#[0-9a-fA-F]{3,6}\b|rgb\(/.test(value))
+      .map(([m]) => m)
+    expect(literal).toEqual([])
+  })
+})
+
+describe('espaço do cartão e leitura no celular (rodada 3)', () => {
   it('"Ver painel completo" tem pelo menos 8 px acima, para não encostar na linha de cima', () => {
     expect(toPx(declarations('.destination-card__hint')['margin-top'])).toBeGreaterThanOrEqual(8)
   })

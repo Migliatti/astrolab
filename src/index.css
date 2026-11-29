@@ -1,4 +1,5 @@
-/* Fonte do HUD (JetBrains Mono, OFL 1.1), hospedada em public/fonts. */
+/* Fontes hospedadas no projeto (OFL 1.1), sem depender da fonte do sistema.
+   JetBrains Mono: todo o HUD. Inter: só texto corrido longo (.hud-prose). */
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
@@ -13,8 +14,6 @@
   font-display: swap;
 }
 
-/* Fonte de texto hospedada no projeto (Inter, OFL 1.1): o site não depende da
-   fonte do sistema de cada aparelho (skill visual-sites-lazarus, regra 2). */
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/inter-400.woff2') format('woff2');
@@ -29,37 +28,30 @@
   font-display: swap;
 }
 
+/* Tokens centrais. Todo componente de HUD usa estes nomes; nenhum valor de cor
+   ou moldura aparece fora daqui. Variação A (âmbar), ver inventario-hud.md. */
 :root {
   --color-bg: #05070f;
   --color-text: #e8ecf8;
   --color-text-muted: #9aa3bd;
   --color-accent: #ffe38a;
   --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-hud: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --sheet-card-height: 7.5rem;
 
-  /* HUD em estética de terminal (variação A, ver docs/visual-skill-astrolab):
-     a cor de destaque é a mesma do foco e da seleção. */
-  --font-hud: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --hud-text: #d7dde9;
   --hud-muted: #b4bdd0;
+  --hud-accent: var(--color-accent);
+  --hud-link: #9fd0ff;
   --hud-frame: rgb(255 227 138 / 45%);
   --hud-bg: rgb(3 9 23 / 80%);
-  /* Texto secundário sobre o vidro dos painéis: #9aa3bd cai a 3,3:1 sobre cena
-     branca; este tom passa 4,5:1 nos dois casos (ver styles.test.js). */
-  --glass-text-muted: #c8d5ee;
+  --hud-bg-solid: rgb(3 9 23 / 95%);
+  --hud-bg-hover: rgb(12 26 56 / 85%);
+  --hud-backdrop: rgb(2 4 10 / 55%);
+  --hud-blur: blur(14px);
+  --hud-radius: 0;
 
-  /* Vidro dos painéis. Alto contraste redefine estes tokens em vez de
-     reescrever cada painel. */
   --root-font-size: 18px;
-  --glass-bg: rgb(3 9 23 / 72%);
-  --glass-bg-strong: rgb(3 9 23 / 88%);
-  --glass-bg-solid: rgb(3 9 23 / 95%);
-  --glass-bg-hover: rgb(10 22 48 / 80%);
-  --glass-backdrop: rgb(2 4 10 / 55%);
-  --glass-border: rgb(113 131 169 / 60%);
-  --glass-border-soft: rgb(113 131 169 / 50%);
-  --glass-blur: blur(14px);
 
   color-scheme: dark;
   font: var(--root-font-size)/1.5 var(--font-sans);
@@ -73,19 +65,17 @@
   --root-font-size: 21px;
 }
 
-/* Alto contraste não introduz paleta nova: tira a translucidez, que é o que
-   atrapalha a legibilidade sobre a cena, e aproxima o texto secundário do
-   primário. */
+/* Alto contraste: sem translucidez atrás do texto, mais contraste e borda
+   mais clara. Redefine tokens; nenhum componente muda. */
 :root[data-contrast='high'] {
   --color-text-muted: #ccd5ea;
-  --glass-bg: rgb(2 5 14 / 97%);
-  --glass-bg-strong: rgb(2 5 14 / 99%);
-  --glass-bg-solid: rgb(2 5 14 / 100%);
-  --glass-bg-hover: rgb(12 26 56 / 100%);
-  --glass-backdrop: rgb(1 2 6 / 82%);
-  --glass-border: rgb(178 196 228 / 95%);
-  --glass-border-soft: rgb(178 196 228 / 80%);
-  --glass-blur: none;
+  --hud-muted: #ccd5ea;
+  --hud-frame: rgb(178 196 228 / 95%);
+  --hud-bg: rgb(2 5 14 / 97%);
+  --hud-bg-solid: rgb(2 5 14 / 100%);
+  --hud-bg-hover: rgb(12 26 56 / 100%);
+  --hud-backdrop: rgb(1 2 6 / 82%);
+  --hud-blur: none;
 }
 
 *,
@@ -126,55 +116,95 @@ body,
   height: 100dvh;
 }
 
-/* A tela 3D cuida dos próprios gestos (girar, zoom, deslocar). O toque na cena
-   não rola a página nem os painéis; eles rolam sozinhos. O !important é
-   necessário: o OrbitControls grava touch-action inline (auto) ao desmontar,
-   e estilo inline venceria esta regra sem ele. */
+/* A tela 3D cuida dos próprios gestos (girar, zoom, deslocar). O !important é
+   necessário: o OrbitControls grava touch-action inline (auto) ao desmontar. */
 .exploration-scene canvas {
   touch-action: none !important;
 }
 
-button,
-input {
-  font: inherit;
+/* ---------- Classes centrais do HUD ---------- */
+
+/* Superfície: qualquer painel, aviso ou rótulo sobre a cena. */
+.hud-surface {
+  font-family: var(--font-hud);
+  color: var(--hud-text);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
+  backdrop-filter: var(--hud-blur);
 }
 
-button {
+/* Botão: o mesmo estilo para todo botão (também `button` sem classe). */
+button,
+.hud-button {
   min-height: 44px;
-  border: 1px solid #7183a9;
-  border-radius: 0.4rem;
-  color: #f7faff;
-  background: #12264d;
+  font-family: var(--font-hud);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--hud-text);
+  background: var(--hud-bg-solid);
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
   cursor: pointer;
   touch-action: manipulation;
-}
-
-button:hover,
-button:focus-visible {
-  outline: 2px solid #ffe38a;
-  outline-offset: 2px;
-}
-
-/* Resposta ao toque: o botão cede um pouco ao ser pressionado, com ease-out
-   curto (skill visual-sites-lazarus, regra 6). */
-button {
   transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Resposta ao toque: o botão cede um pouco ao ser pressionado (skill, regra 6). */
 button:active {
   transform: scale(0.97);
 }
 
-:root[data-reduced-motion='on'] button {
-  transition: none;
+/* Rótulo pequeno: metadados, legendas, rótulos de dados. */
+.hud-label {
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  color: var(--hud-muted);
 }
 
-:root[data-reduced-motion='on'] button:active {
-  transform: none;
+/* Texto corrido longo: a única parte do HUD em Inter (ver inventario-hud.md). */
+.hud-prose {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+.hud-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  font-family: var(--font-hud);
+  color: var(--hud-text);
+  background: var(--hud-bg-solid);
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
+}
+
+/* Variante sólida: para listas longas (navegação), onde a cena não deve aparecer. */
+.hud-surface--solid {
+  background: var(--hud-bg-solid);
+}
+
+/* Fundo de diálogo: escurece a cena atrás do diálogo. */
+.hud-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--hud-backdrop);
+}
+
+/* Foco do teclado: um só contorno, na cor de destaque. */
+button:hover,
+:where(button, input, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--hud-accent);
+  outline-offset: 2px;
 }
 
 /* Superfícies do navegador no tema: seleção, cursor, controles nativos e
-   barra de rolagem (skill visual-sites-lazarus, regra 4). */
+   barra de rolagem. */
 ::selection {
   color: var(--color-bg);
   background: var(--color-accent);
@@ -186,6 +216,39 @@ button:active {
   scrollbar-color: var(--color-text-muted) var(--color-bg);
 }
 
+:root[data-reduced-motion='on'] button {
+  transition: none;
+}
+
+:root[data-reduced-motion='on'] button:active {
+  transform: none;
+}
+
+/* ---------- Controles fixos do topo (desktop) e barra do celular ---------- */
+
+.nav-toggle,
+.settings-toggle,
+.help-toggle {
+  position: fixed;
+  z-index: 3;
+  top: 1rem;
+  padding: 0.4rem 0.7rem;
+}
+
+.nav-toggle {
+  left: 1rem;
+}
+
+.settings-toggle {
+  right: 6.2rem;
+}
+
+.help-toggle {
+  right: 1rem;
+}
+
+/* ---------- Aviso de viagem e rótulo de passagem ---------- */
+
 .travel-status {
   position: fixed;
   z-index: 2;
@@ -194,10 +257,6 @@ button:active {
   margin: 0;
   padding: 0.3rem 0.6rem;
   transform: translateX(-50%);
-  border: 1px solid #7183a9;
-  border-radius: 999px;
-  color: #f1f5ff;
-  background: var(--glass-bg-strong);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -207,7 +266,7 @@ button:active {
   margin: -0.5rem -0.3rem -0.5rem 0.25rem;
   padding: 0.5rem 0.6rem;
   border: none;
-  color: #ffe38a;
+  color: var(--hud-accent);
   background: none;
   text-decoration: underline;
 }
@@ -223,10 +282,6 @@ button:active {
   margin: 0;
   padding: 0.35rem 1rem;
   transform: translateX(-50%);
-  border: 1px solid #7183a9;
-  border-radius: 999px;
-  color: #f1f5ff;
-  background: var(--glass-bg-strong);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -236,19 +291,16 @@ button:active {
   font-size: 1.05rem;
 }
 
-.hover-label span {
-  color: #c8d5ee;
+/* Rótulo do corpo, desenhado na cena (BodyLabel). */
+.body-label {
+  display: block;
+  padding: 0.1rem 0.4rem;
   font-size: 0.72rem;
+  white-space: nowrap;
+  user-select: none;
 }
 
-.nav-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
+/* ---------- Navegação ---------- */
 
 .nav-sidebar {
   position: fixed;
@@ -260,10 +312,9 @@ button:active {
   overflow: auto;
   overscroll-behavior: contain;
   padding: 1rem;
-  border-right: 1px solid var(--hud-frame);
-  color: #f1f5ff;
-  background: var(--glass-bg-solid);
-  font-family: var(--font-hud);
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
   font-size: 0.78rem;
 }
 
@@ -281,24 +332,8 @@ button:active {
 
 .nav-sidebar__close {
   flex: none;
-  min-height: 44px;
   padding: 0.4rem 0.7rem;
   font-size: 0.72rem;
-}
-
-.nav-sidebar input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid #7183a9;
-  border-radius: 0.4rem;
-  color: var(--color-text);
-  background: #050b1b;
-}
-
-.nav-sidebar input:focus-visible {
-  outline: 2px solid #ffe38a;
-  outline-offset: 2px;
 }
 
 .nav-sidebar__results {
@@ -316,16 +351,16 @@ button:active {
 }
 
 .nav-sidebar__row small {
-  color: #c8d5ee;
+  color: var(--hud-muted);
   font-size: 0.68rem;
 }
 
 .nav-sidebar__row[aria-current='true'] {
-  border-color: #ffe38a;
+  border-color: var(--hud-accent);
 }
 
 .nav-sidebar__row[aria-current='true'] small {
-  color: #ffe38a;
+  color: var(--hud-accent);
 }
 
 .nav-sidebar__return {
@@ -334,9 +369,10 @@ button:active {
 
 .search-empty {
   margin: 0;
-  color: var(--glass-text-muted);
   font-size: 0.78rem;
 }
+
+/* ---------- Leitura de dados da cena ---------- */
 
 .scene-readout {
   position: fixed;
@@ -345,20 +381,16 @@ button:active {
   left: 1rem;
   max-width: min(22rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--hud-frame);
-  color: var(--hud-text);
-  background: var(--hud-bg);
   font: 0.72rem/1.55 var(--font-hud);
   letter-spacing: 0;
 }
 
 .scene-readout:focus-visible {
-  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 
-/* Linhas de dados em colunas alinhadas, com prompt de linha de comando. O
-   texto é o mesmo; só a apresentação muda. */
+/* Colunas alinhadas: rótulo à esquerda, valor à direita. Texto igual ao do
+   conteúdo; só a apresentação muda. */
 .scene-readout__entries {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -371,7 +403,7 @@ button:active {
 }
 
 .scene-readout__prompt {
-  color: var(--color-accent);
+  color: var(--hud-accent);
 }
 
 .scene-readout__entries dd {
@@ -383,6 +415,27 @@ button:active {
 .scene-readout__notice {
   margin: 0.3rem 0 0;
   color: var(--hud-muted);
+}
+
+/* Cursor de terminal: pisca devagar e para com "reduzir movimento". */
+.scene-readout::after {
+  content: '';
+  display: block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-top: 0.3rem;
+  background: var(--hud-accent);
+  animation: hud-cursor-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes hud-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+:root[data-reduced-motion='on'] .scene-readout::after {
+  animation: none;
 }
 
 /* Celular: a leitura começa recolhida no canto superior, e um botão de 44 px a
@@ -398,13 +451,7 @@ button:active {
 .scene-readout-toggle {
   min-height: 44px;
   padding: 0.4rem 0.7rem;
-  font-family: var(--font-hud);
-  font-size: 0.72rem;
   letter-spacing: 0.02em;
-  color: var(--hud-text);
-  background: var(--hud-bg);
-  border: 1px solid var(--hud-frame);
-  border-radius: 0;
 }
 
 .scene-readout-dock .scene-readout {
@@ -413,59 +460,24 @@ button:active {
   margin-top: 0.5rem;
 }
 
-/* Cursor de terminal: pisca devagar e para com "reduzir movimento". */
-.scene-readout::after {
-  content: '';
-  display: block;
-  width: 0.6em;
-  height: 1.1em;
-  margin-top: 0.3rem;
-  background: var(--color-accent);
-  animation: hud-cursor-blink 1.1s steps(1, end) infinite;
-}
+/* ---------- Cartão e painel do destino ---------- */
 
-@keyframes hud-cursor-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-:root[data-reduced-motion='on'] .scene-readout::after {
-  animation: none;
-}
-
-/* Botões fixos do topo: mesmo HUD da leitura de dados. */
-.nav-toggle,
-.settings-toggle,
-.help-toggle {
-  font-family: var(--font-hud);
-  letter-spacing: 0.02em;
-  color: var(--hud-text);
-  background: var(--hud-bg);
-  border: 1px solid var(--hud-frame);
-  border-radius: 0;
-}
-
+/* Superfícies de destino: fixas sobre a cena, à direita. */
 .destination-surface {
   position: fixed;
   z-index: 3;
   right: 1rem;
-  border: 1px solid var(--hud-frame);
-  border-radius: 0.9rem;
-  color: #f1f5ff;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
 }
 
 .destination-card {
   bottom: 1rem;
+  right: 1rem;
   display: grid;
   gap: 0;
   justify-items: stretch;
   width: min(16rem, calc(100vw - 2rem));
   padding: 0;
   text-align: left;
-  font-family: var(--font-hud);
   font-size: 0.75rem;
   transition: gap 150ms ease, padding 150ms ease;
 }
@@ -480,11 +492,10 @@ button:active {
   min-height: 44px;
   padding: 0.6rem 1rem;
   border: none;
-  border-radius: 0.9rem;
+  background: transparent;
   font-size: 1rem;
   font-weight: 600;
   text-align: left;
-  background: transparent;
 }
 
 .destination-card--open .destination-card__tab {
@@ -494,7 +505,7 @@ button:active {
 
 .destination-card:hover,
 .destination-card:focus-within {
-  background: var(--glass-bg-hover);
+  background: var(--hud-bg-hover);
 }
 
 .destination-card__facts {
@@ -507,11 +518,6 @@ button:active {
   gap: 0.05rem;
 }
 
-.destination-card__fact span {
-  color: var(--glass-text-muted);
-  font-size: 0.66rem;
-}
-
 .destination-card__fact strong {
   font-weight: 500;
 }
@@ -522,7 +528,7 @@ button:active {
   margin-top: 0.5rem;
   padding: 0.6rem 0;
   border: none;
-  color: #ffe38a;
+  color: var(--hud-accent);
   background: transparent;
   font-size: 0.68rem;
   text-align: left;
@@ -538,7 +544,6 @@ button:active {
   display: flex;
   flex-direction: column;
   width: min(24rem, calc(100vw - 2rem));
-  font-family: var(--font-hud);
   font-size: 0.82rem;
 }
 
@@ -555,12 +560,6 @@ button:active {
   font-size: 1.3rem;
 }
 
-.destination-panel__meta {
-  margin: 0;
-  color: var(--glass-text-muted);
-  font-size: 0.7rem;
-}
-
 .destination-panel__close,
 .formula__toggle {
   min-height: 44px;
@@ -575,34 +574,24 @@ button:active {
 }
 
 .destination-panel__impact {
-  color: #ffe38a;
+  margin: 0 0 0.6rem;
+  color: var(--hud-accent);
+  font-family: var(--font-sans);
   font-size: 0.95rem;
 }
 
 .destination-panel__section h3 {
   margin: 1.2rem 0 0.4rem;
-  color: #c8d5ee;
+  color: var(--hud-muted);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-/* Texto corrido longo fica na Inter: mono de largura fixa cansa em parágrafos. */
-.destination-panel__section p,
-.destination-panel__impact {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-sans);
 }
 
 .destination-panel__facts {
   display: grid;
   gap: 0.45rem;
   margin: 0 0 0.6rem;
-}
-
-.destination-panel__facts dt {
-  color: var(--glass-text-muted);
-  font-size: 0.7rem;
 }
 
 .destination-panel__facts dd {
@@ -618,12 +607,10 @@ button:active {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #9fd0ff;
+  color: var(--hud-link);
 }
 
 .destination-panel__notice {
-  color: var(--glass-text-muted);
-  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-style: italic;
 }
@@ -631,42 +618,21 @@ button:active {
 .formula__content {
   margin-top: 0.6rem;
   padding: 0.7rem;
-  border: 1px solid var(--glass-border-soft);
-  border-radius: 0.5rem;
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
 }
 
 .formula__expression {
-  color: #ffe38a;
-  font: 1.05rem var(--font-mono);
+  color: var(--hud-accent);
+  font: 1.05rem var(--font-hud);
 }
 
-.help-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  right: 1rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
-
-.onboarding-backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--glass-backdrop);
-}
+/* ---------- Onboarding e configurações ---------- */
 
 .onboarding {
   width: min(28rem, 100%);
   padding: 1.5rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  color: #f1f5ff;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  border-radius: 0;
 }
 
 .onboarding h2 {
@@ -674,14 +640,8 @@ button:active {
   font-size: 1.5rem;
 }
 
-.onboarding p {
-  margin: 0 0 0.6rem;
-  font-size: 0.9rem;
-}
-
-.onboarding .onboarding__progress {
-  color: var(--color-text-muted);
-  font-size: 0.7rem;
+.onboarding__progress {
+  margin: 0 0 0.4rem;
 }
 
 .onboarding__actions {
@@ -703,35 +663,12 @@ button:active {
   background: transparent;
 }
 
-.settings-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  right: 6.2rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
-
-.settings-backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--glass-backdrop);
-}
-
 .settings-panel {
   width: min(30rem, 100%);
   max-height: min(42rem, 90dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1.2rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
 }
 
 .settings-panel__header {
@@ -754,16 +691,14 @@ button:active {
 .settings-group {
   margin: 1rem 0 0;
   padding: 0.7rem 0.9rem 0.9rem;
-  border: 1px solid var(--glass-border-soft);
-  border-radius: 0.7rem;
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
 }
 
 .settings-group legend {
   padding: 0 0.4rem;
-  font-size: 0.82rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
 }
 
 .settings-option {
@@ -772,7 +707,7 @@ button:active {
   gap: 0.6rem;
   min-height: 44px;
   padding: 0.25rem 0;
-  font-size: 0.92rem;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 
@@ -784,38 +719,27 @@ button:active {
   margin-top: 0.35rem;
   width: 1.1rem;
   height: 1.1rem;
-  accent-color: var(--color-accent);
   flex: none;
 }
 
 .settings-option small {
   display: block;
-  font-size: 0.78rem;
-  color: var(--glass-text-muted);
+  font-size: 0.74rem;
+  color: var(--hud-muted);
 }
 
 .settings-group__note {
   margin: 0.4rem 0 0;
-  font-size: 0.78rem;
-  color: var(--glass-text-muted);
+  font-size: 0.74rem;
+  color: var(--hud-muted);
 }
 
-.body-label {
-  display: block;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  white-space: nowrap;
-  color: var(--color-text);
-  background: var(--glass-bg-strong);
-  user-select: none;
-}
+/* ---------- Mobile: barra de controles no rodapé e cartão acima dela ---------- */
 
 @media (max-width: 700px) {
   /* Uso com uma mão: Navegação, Configurações e Ajuda vão para uma barra fixa
-     no rodapé, na faixa do polegar, em vez dos cantos de cima. O cartão do
-     destino fica logo acima dela. A barra é um contêiner flex, então os três
-     botões nunca se sobrepõem, mesmo em 360 px. */
+     no rodapé. O cartão do destino fica logo acima dela. A barra é um
+     contêiner flex, então os três botões nunca se sobrepõem em 360 px. */
   .site-header {
     position: fixed;
     right: 0.75rem;
@@ -839,8 +763,7 @@ button:active {
     z-index: auto;
   }
 
-  /* O aviso de viagem desce para logo abaixo do botão de dados, para não cobri-lo
-     (e ao Pular). Fica acima da leitura aberta, que é temporária. */
+  /* O aviso de viagem desce para logo abaixo do botão de dados, sem cobri-lo. */
   .travel-status {
     top: 4.25rem;
     z-index: 3;
@@ -853,8 +776,7 @@ button:active {
     overflow: visible;
   }
 
-  /* A leitura de dados fica acima da barra e do cartão. Só aparece com
-     ponteiro fino em tela estreita; no celular de toque ela não é mostrada. */
+  /* Em telas estreitas com ponteiro fino, a leitura sobe acima da barra. */
   .scene-readout {
     bottom: 7.5rem;
   }
@@ -863,13 +785,19 @@ button:active {
     width: 100%;
   }
 
-  .destination-surface {
+  .destination-surface,
+  .destination-card,
+  .destination-panel {
     right: 0.75rem;
-    bottom: calc(0.75rem + 44px + 0.5rem);
+  }
+
+  .destination-card,
+  .destination-panel {
     left: 0.75rem;
   }
 
   .destination-card {
+    bottom: calc(0.75rem + 44px + 0.5rem);
     top: auto;
     width: auto;
     max-height: var(--sheet-card-height);
@@ -883,10 +811,11 @@ button:active {
 
   .destination-panel {
     top: 35dvh;
+    bottom: calc(0.75rem + 44px + 0.5rem);
     width: auto;
   }
 
-  /* Em celular o painel não cobre a cena inteira. */
+  /* Em celular o painel de configurações não cobre a cena inteira. */
   .settings-panel {
     width: 100%;
     max-height: 80dvh;

@@ -7,7 +7,7 @@ function FactList({ facts }) {
     <dl className="destination-panel__facts">
       {facts.map(({ label, value }) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt className="hud-label">{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -27,12 +27,12 @@ function Formula({ formula, isRevealed, onToggle }) {
           <dl className="destination-panel__facts">
             {formula.variables.map(({ symbol, meaning, value }) => (
               <div key={symbol}>
-                <dt>{symbol} — {meaning}</dt>
+                <dt className="hud-label">{symbol} — {meaning}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-          <p>{formula.interpretation}</p>
+          <p className="hud-prose">{formula.interpretation}</p>
         </div>
       )}
     </div>
@@ -42,11 +42,11 @@ function Formula({ formula, isRevealed, onToggle }) {
 function SectionBody({ section, isRevealed, onToggleFormula }) {
   switch (section.id) {
     case 'overview':
-      return <p>{section.overview}</p>
+      return <p className="hud-prose">{section.overview}</p>
     case 'physics':
       return (
         <>
-          <p>{section.explanation}</p>
+          <p className="hud-prose">{section.explanation}</p>
           {section.formula && (
             <Formula formula={section.formula} isRevealed={isRevealed} onToggle={onToggleFormula} />
           )}
@@ -55,11 +55,11 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
     case 'curiosities':
       return (
         <>
-          <p>{section.history}</p>
+          <p className="hud-prose">{section.history}</p>
           <dl className="destination-panel__facts">
             {section.curiosities.map(({ topic, label, text }) => (
               <div key={topic}>
-                <dt>{label}</dt>
+                <dt className="hud-label">{label}</dt>
                 <dd>{text}</dd>
               </div>
             ))}
@@ -77,9 +77,9 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
               </li>
             ))}
           </ul>
-          <p className="destination-panel__notice" role="note">{section.scaleNotice}</p>
+          <p className="destination-panel__notice hud-prose" role="note">{section.scaleNotice}</p>
           {section.appearanceNotice && (
-            <p className="destination-panel__notice" role="note">{section.appearanceNotice}</p>
+            <p className="destination-panel__notice hud-prose" role="note">{section.appearanceNotice}</p>
           )}
         </>
       )
@@ -149,7 +149,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
     return (
       <div
         ref={cardRef}
-        className={`destination-surface destination-card${isSummaryOpen ? ' destination-card--open' : ''}`}
+        className={`destination-surface destination-card hud-surface${isSummaryOpen ? ' destination-card--open' : ''}`}
         onMouseEnter={() => setIsSummaryOpen(true)}
         onMouseLeave={() => setIsSummaryOpen(false)}
       >
@@ -166,7 +166,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
             <span className="destination-card__facts">
               {destination.facts.map(({ label, value }) => (
                 <span key={label} className="destination-card__fact">
-                  <span>{label}</span>
+                  <span className="hud-label">{label}</span>
                   <strong>{value}</strong>
                 </span>
               ))}
@@ -181,10 +181,10 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
   }
 
   return (
-    <aside className="destination-surface destination-panel" aria-label={`Painel de ${content.header.name}`}>
+    <aside className="destination-surface destination-panel hud-surface" aria-label={`Painel de ${content.header.name}`}>
       <header className="destination-panel__header">
         <div>
-          <p className="destination-panel__meta">{content.header.type} · {content.header.region}</p>
+          <p className="destination-panel__meta hud-label">{content.header.type} · {content.header.region}</p>
           <h2 ref={headingRef} tabIndex={-1}>{content.header.name}</h2>
         </div>
         <button type="button" className="destination-panel__close" onClick={onCollapse}>

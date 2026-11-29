@@ -14,7 +14,7 @@ export function BodyLabel({ name, radius }) {
       zIndexRange={[1, 0]}
       style={{ pointerEvents: 'none' }}
     >
-      <span className="body-label" aria-hidden="true">{name}</span>
+      <span className="body-label hud-surface" aria-hidden="true">{name}</span>
     </Html>
   )
 }

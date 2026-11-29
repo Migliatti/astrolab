@@ -71,14 +71,14 @@ export function SettingsPanel({ isOpen, onClose }) {
 
   return (
     <div
-      className="settings-backdrop"
+      className="settings-backdrop hud-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
       <section
         ref={panelRef}
-        className="settings-panel"
+        className="settings-panel hud-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
@@ -92,7 +92,7 @@ export function SettingsPanel({ isOpen, onClose }) {
 
         {SETTINGS_GROUPS.map((group) => (
           <fieldset key={group.key} className="settings-group">
-            <legend>{group.legend}</legend>
+            <legend className="hud-label">{group.legend}</legend>
 
             {group.control === 'checkbox' ? (
               <label className="settings-option">

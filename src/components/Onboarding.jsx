@@ -61,18 +61,18 @@ export function Onboarding({ steps, state, onNext, onPrevious, onSkip }) {
   const isLastStep = state.stepIndex === steps.length - 1
 
   return (
-    <div className="onboarding-backdrop">
+    <div className="hud-backdrop">
       <section
         ref={dialogRef}
-        className="onboarding"
+        className="onboarding hud-surface"
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
       >
-        <p className="onboarding__progress">{state.stepIndex + 1} de {steps.length}</p>
+        <p className="onboarding__progress hud-label">{state.stepIndex + 1} de {steps.length}</p>
         <h2 id="onboarding-title">{step.title}</h2>
         {step.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph} className="hud-prose">{paragraph}</p>
         ))}
         <div className="onboarding__actions">
           <button type="button" className="onboarding__skip" onClick={onSkip}>
