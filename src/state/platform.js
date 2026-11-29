@@ -20,3 +20,11 @@ export function readPlatform(globalObject) {
 export function readoutStartsCollapsed(platform) {
   return platform === PLATFORMS.touch
 }
+
+/**
+ * Durante uma viagem no celular a leitura de dados sai da tela: o aviso de
+ * viagem fica logo abaixo do botão de dados e não pode cobrir a leitura.
+ */
+export function isReadoutHiddenDuringTravel(platform, isTravelling) {
+  return platform === PLATFORMS.touch && isTravelling === true
+}

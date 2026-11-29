@@ -17,7 +17,7 @@ import {
   skipOnboarding,
 } from './state/onboarding.js'
 import { collapsePanel, createPanelState, expandPanel, toggleFormula } from './state/panel.js'
-import { readoutStartsCollapsed, readPlatform } from './state/platform.js'
+import { isReadoutHiddenDuringTravel, readoutStartsCollapsed, readPlatform } from './state/platform.js'
 import { usePreferences } from './state/PreferencesProvider.jsx'
 import { topEscapeLayer } from './state/overlays.js'
 import { completeTravel, locationAfterTravelStart, returnToEarth, startTravel } from './state/travel.js'
@@ -132,7 +132,9 @@ function App() {
         labels={preferences.labels}
         reducedMotion={reducedMotion}
       />
-      <SceneReadout destination={selectedDestination} startsCollapsed={readoutStartsCollapsed(platform)} />
+      {!isReadoutHiddenDuringTravel(platform, travel?.status === 'travelling') && (
+        <SceneReadout destination={selectedDestination} startsCollapsed={readoutStartsCollapsed(platform)} />
+      )}
       <DestinationPanel
         destination={selectedDestination}
         panel={panel}
