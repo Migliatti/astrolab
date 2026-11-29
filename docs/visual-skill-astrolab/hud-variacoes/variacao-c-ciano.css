@@ -1,0 +1,81 @@
+/* Variação C, ciano: cantos marcados e cursor de sublinhado; destaque = #7fe3ff. */
+:root {
+  --hud-font: 'JetBrains Mono', ui-monospace, monospace;
+  --hud-text: #cfe6ef;      /* 15,54:1 */
+  --hud-muted: #a3bcc7;     /* 10,13:1 */
+  --hud-accent: #7fe3ff;    /* 13,73:1 */
+  --hud-frame: rgb(127 227 255 / 40%);
+  --hud-bg: rgb(3 9 23 / 75%);
+}
+
+.scene-readout {
+  font: 0.72rem/1.55 var(--hud-font);
+  color: var(--hud-text);
+  letter-spacing: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hud-frame);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--hud-accent), var(--hud-accent)) top left / 10px 1px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) top left / 1px 10px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) bottom right / 10px 1px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) bottom right / 1px 10px no-repeat,
+    var(--hud-bg);
+}
+
+.scene-readout:hover,
+.scene-readout:focus-visible {
+  color: var(--hud-text);
+}
+
+.scene-readout__entries {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.1rem 0.9rem;
+}
+
+.scene-readout__entries div {
+  display: contents;
+}
+
+.scene-readout__entries dt::before {
+  content: '> ';
+  color: var(--hud-accent);
+}
+
+.scene-readout__entries dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.scene-readout__notice {
+  color: var(--hud-muted);
+}
+
+.scene-readout::after {
+  content: '';
+  display: block;
+  width: 0.7em;
+  height: 2px;
+  margin-top: 0.35rem;
+  background: var(--hud-accent);
+  animation: hud-blink 1s steps(1, end) infinite;
+}
+
+@keyframes hud-blink {
+  50% { opacity: 0; }
+}
+
+:root[data-reduced-motion='on'] .scene-readout::after {
+  animation: none;
+}
+
+.nav-toggle,
+.settings-toggle,
+.help-toggle {
+  font: 0.74rem/1 var(--hud-font);
+  letter-spacing: 0.02em;
+  color: var(--hud-text);
+  background: rgb(127 227 255 / 8%);
+  border: 1px solid var(--hud-frame);
+  border-radius: 0;
+}

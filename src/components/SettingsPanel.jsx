@@ -3,8 +3,7 @@ import { useEffect, useRef } from 'react'
 import { SETTINGS_GROUPS, SETTINGS_TITLE } from '../content/settingsOptions.js'
 import { usePreferences } from '../state/PreferencesProvider.jsx'
 import { fromReducedMotionChoice, toReducedMotionChoice } from '../state/preferences.js'
-
-const FOCUSABLE = 'button, input, [href], select, textarea, [tabindex]:not([tabindex="-1"])'
+import { tabStops, trapTabTarget } from '../utils/focusTrap.js'
 
 // O valor que o grupo mostra. reducedMotion é o único que não guarda a própria
 // escolha: guarda null/true/false e mostra 'system'/'on'/'off'.
@@ -19,44 +18,54 @@ function nextValue(key, value) {
 export function SettingsPanel({ isOpen, onClose }) {
   const { preferences, setPreference } = usePreferences()
   const panelRef = useRef(null)
+  const onCloseRef = useRef(onClose)
 
+  // onClose muda a cada render de quem usa o painel; os efeitos abaixo leem a
+  // versão atual por esta ref, sem reexecutar (o que devolveria o foco ao
+  // primeiro controle a cada preferência escolhida).
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  // Foco entra no painel e volta a quem o abriu ao fechar.
   useEffect(() => {
     if (!isOpen) return undefined
 
     const opener = document.activeElement
-    panelRef.current?.querySelector(FOCUSABLE)?.focus()
+    tabStops(panelRef.current)[0]?.focus()
+
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return undefined
 
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab') return
 
-      // Foco preso: a lista é recalculada a cada Tab porque o painel não muda
-      // de tamanho, mas os controles podem ficar desabilitados.
-      const focusable = [...(panelRef.current?.querySelectorAll(FOCUSABLE) ?? [])]
-      if (focusable.length === 0) return
+      // Foco preso: a lista é recalculada a cada Tab, porque os controles
+      // podem ficar desabilitados.
+      const focusable = tabStops(panelRef.current)
+      const target = trapTabTarget({
+        count: focusable.length,
+        index: focusable.indexOf(document.activeElement),
+        shiftKey: event.shiftKey,
+      })
+      if (target === null) return
 
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
+      event.preventDefault()
+      focusable[target].focus()
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      // Devolver o foco a quem abriu, se ainda estiver na página.
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
-    }
-  }, [isOpen, onClose])
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen])
 
   if (!isOpen) return null
 

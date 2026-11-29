@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getSuggestedDestinations, searchDestinations } from '../utils/search.js'
 
 export function NavSidebar({
@@ -6,12 +6,23 @@ export function NavSidebar({
   currentLocation,
   selectedId,
   currentLocationId,
+  isOpen,
+  onToggle,
+  onClose,
   onSelectDestination,
   onConfirmTravel,
   onReturnToEarth,
 }) {
-  const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const toggleRef = useRef(null)
+  const wasOpenRef = useRef(false)
+
+  // Quem fecha (botão Fechar, Esc ou escolha de destino) devolve o foco ao
+  // botão Navegação, de onde a pessoa veio.
+  useEffect(() => {
+    if (!isOpen && wasOpenRef.current) toggleRef.current?.focus()
+    wasOpenRef.current = isOpen
+  }, [isOpen])
 
   const visibleDestinations = query.trim()
     ? searchDestinations(destinations, query)
@@ -20,7 +31,7 @@ export function NavSidebar({
   function handleRowClick(destinationId) {
     if (destinationId === selectedId) {
       setQuery('')
-      setIsOpen(false)
+      onClose()
       onConfirmTravel(destinationId)
       return
     }
@@ -29,26 +40,32 @@ export function NavSidebar({
   }
 
   function handleReturnToEarth() {
-    setIsOpen(false)
+    onClose()
     onReturnToEarth()
   }
 
   return (
-    <>
+    <nav aria-label="Destinos">
       <button
+        ref={toggleRef}
         type="button"
         className="nav-toggle"
         aria-expanded={isOpen}
         aria-controls="nav-sidebar"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={onToggle}
       >
         Navegação
       </button>
       {isOpen && (
-        <aside id="nav-sidebar" className="nav-sidebar" aria-label="Navegação de destinos">
-          <p className="nav-sidebar__location">
-            Você está em: <strong>{currentLocation?.name}</strong>
-          </p>
+        <div id="nav-sidebar" className="nav-sidebar">
+          <div className="nav-sidebar__header">
+            <p className="nav-sidebar__location">
+              Você está em: <strong>{currentLocation?.name}</strong>
+            </p>
+            <button type="button" className="nav-sidebar__close" onClick={onClose}>
+              Fechar
+            </button>
+          </div>
           <input
             autoFocus
             type="search"
@@ -66,7 +83,7 @@ export function NavSidebar({
                   type="button"
                   key={destination.id}
                   className="nav-sidebar__row"
-                  aria-pressed={isSelected}
+                  aria-current={isSelected ? 'true' : undefined}
                   onClick={() => handleRowClick(destination.id)}
                 >
                   <span>{destination.name}</span>
@@ -82,8 +99,8 @@ export function NavSidebar({
               Voltar à Terra
             </button>
           )}
-        </aside>
+        </div>
       )}
-    </>
+    </nav>
   )
 }

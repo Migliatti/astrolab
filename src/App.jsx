@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DestinationPanel } from './components/DestinationPanel.jsx'
 import { NavSidebar } from './components/NavSidebar.jsx'
 import { Onboarding } from './components/Onboarding.jsx'
@@ -19,6 +19,7 @@ import {
 import { collapsePanel, createPanelState, expandPanel, toggleFormula } from './state/panel.js'
 import { readPlatform, showsSceneReadout } from './state/platform.js'
 import { usePreferences } from './state/PreferencesProvider.jsx'
+import { topEscapeLayer } from './state/overlays.js'
 import { completeTravel, locationAfterTravelStart, returnToEarth, startTravel } from './state/travel.js'
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
   const [platform] = useState(() => readPlatform(globalThis))
   const [onboardingSteps] = useState(() => getOnboardingSteps(platform))
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isNavOpen, setIsNavOpen] = useState(false)
   const [onboarding, setOnboarding] = useState(
     () => createOnboardingState(!preferences.hasSeenOnboarding),
   )
@@ -37,6 +39,26 @@ function App() {
     ?? destinations.find(({ id }) => id === 'earth')
   const currentLocation = destinations.find(({ id }) => id === currentLocationId)
     ?? destinations.find(({ id }) => id === 'earth')
+
+  // Um Esc fecha só a camada de cima. Onboarding e configurações fecham pelos
+  // próprios componentes; aqui ficam a navegação e o painel expandido.
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape') return
+
+      const layer = topEscapeLayer({
+        onboardingOpen: isOnboardingOpen(onboarding),
+        settingsOpen: isSettingsOpen,
+        navOpen: isNavOpen,
+        panelExpanded: panel.mode === 'expanded',
+      })
+      if (layer === 'nav') setIsNavOpen(false)
+      if (layer === 'panel') setPanel(collapsePanel)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onboarding, isSettingsOpen, isNavOpen, panel.mode])
 
   function handleTravelTo(destinationId) {
     setSelectedId(destinationId)
@@ -69,8 +91,36 @@ function App() {
     if (!isOnboardingOpen(nextState)) setPreference('hasSeenOnboarding', true)
   }
 
+  // Ordem de Tab: o que fica no topo (título, Navegação, Configurações, Ajuda)
+  // vem primeiro, depois a cena, a leitura, o painel do destino e o aviso de
+  // viagem. Os diálogos vêm por último, porque ficam por cima de tudo.
   return (
     <>
+      <header className="site-header">
+        <h1 className="visually-hidden">Astrolab</h1>
+        <NavSidebar
+          destinations={destinations}
+          currentLocation={currentLocation}
+          selectedId={selectedId}
+          currentLocationId={currentLocationId}
+          isOpen={isNavOpen}
+          onToggle={() => setIsNavOpen((open) => !open)}
+          onClose={() => setIsNavOpen(false)}
+          onSelectDestination={setSelectedId}
+          onConfirmTravel={handleTravelTo}
+          onReturnToEarth={handleReturnToEarth}
+        />
+        <button
+          type="button"
+          className="settings-toggle"
+          onClick={() => setIsSettingsOpen(true)}
+        >
+          Configurações
+        </button>
+        <button type="button" className="help-toggle" onClick={() => setOnboarding(reopenOnboarding())}>
+          Ajuda
+        </button>
+      </header>
       <ExplorationScene
         destinations={destinations}
         selectedId={selectedId}
@@ -91,26 +141,7 @@ function App() {
         onToggleFormula={() => setPanel((current) => toggleFormula(current, selectedDestination.id))}
       />
       <TravelOverlay destination={selectedDestination} travel={travel} onSkip={handleSkipTravel} />
-      <NavSidebar
-        destinations={destinations}
-        currentLocation={currentLocation}
-        selectedId={selectedId}
-        currentLocationId={currentLocationId}
-        onSelectDestination={setSelectedId}
-        onConfirmTravel={handleTravelTo}
-        onReturnToEarth={handleReturnToEarth}
-      />
-      <button
-        type="button"
-        className="settings-toggle"
-        onClick={() => setIsSettingsOpen(true)}
-      >
-        Configurações
-      </button>
       <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
-      <button type="button" className="help-toggle" onClick={() => setOnboarding(reopenOnboarding())}>
-        Ajuda
-      </button>
       <Onboarding
         steps={onboardingSteps}
         state={onboarding}

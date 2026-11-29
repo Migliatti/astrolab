@@ -1,0 +1,74 @@
+/* Variação B, verde fósforo: sem caixa; filete à esquerda; destaque = #8dffb0. */
+:root {
+  --hud-font: 'JetBrains Mono', ui-monospace, monospace;
+  --hud-text: #cfe9d9;      /* 15,63:1 */
+  --hud-muted: #a9c7b5;     /* 11,04:1 */
+  --hud-accent: #8dffb0;    /* 16,35:1 */
+  --hud-frame: rgb(141 255 176 / 40%);
+  --hud-bg: rgb(3 9 23 / 60%);
+}
+
+.scene-readout {
+  font: 0.72rem/1.55 var(--hud-font);
+  color: var(--hud-text);
+  letter-spacing: 0;
+  padding: 0.1rem 0 0.1rem 0.7rem;
+  border-left: 2px solid var(--hud-accent);
+  background: none;
+}
+
+.scene-readout:hover,
+.scene-readout:focus-visible {
+  color: var(--hud-text);
+}
+
+.scene-readout__entries {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.1rem 0.9rem;
+}
+
+.scene-readout__entries div {
+  display: contents;
+}
+
+.scene-readout__entries dt::before {
+  content: '$ ';
+  color: var(--hud-accent);
+}
+
+.scene-readout__entries dd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.scene-readout__notice {
+  color: var(--hud-muted);
+}
+
+.scene-readout::after {
+  content: '_';
+  display: inline-block;
+  margin-left: 0.1em;
+  color: var(--hud-accent);
+  font-weight: 700;
+  animation: hud-blink 1s steps(1, end) infinite;
+}
+
+@keyframes hud-blink {
+  50% { opacity: 0; }
+}
+
+:root[data-reduced-motion='on'] .scene-readout::after {
+  animation: none;
+}
+
+.nav-toggle,
+.settings-toggle,
+.help-toggle {
+  font: 0.74rem/1 var(--hud-font);
+  letter-spacing: 0.02em;
+  color: var(--hud-text);
+  background: transparent;
+  border: 1px solid var(--hud-frame);
+  border-radius: 0;
+}

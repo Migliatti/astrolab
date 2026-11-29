@@ -91,6 +91,10 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
 export function DestinationPanel({ destination, panel, onExpand, onCollapse, onToggleFormula }) {
   const bodyRef = useRef(null)
   const cardRef = useRef(null)
+  const tabRef = useRef(null)
+  const headingRef = useRef(null)
+  const openerRef = useRef(null)
+  const previousModeRef = useRef(panel.mode)
   const [isSummaryOpen, setIsSummaryOpen] = useState(false)
   const [summaryDestinationId, setSummaryDestinationId] = useState(destination.id)
   const content = buildDestinationPanel(destination)
@@ -106,6 +110,27 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
       ?.querySelector(`[data-section="${panel.focusSectionId}"]`)
       ?.scrollIntoView({ block: 'start' })
   }, [panel.mode, panel.focusSectionId, destination.id])
+
+  // Foco entra no painel ao abrir e volta a quem o abriu ao fechar (Fechar ou
+  // Esc). Se esse botão não existe mais, volta à aba do destino.
+  useEffect(() => {
+    const previousMode = previousModeRef.current
+    previousModeRef.current = panel.mode
+
+    if (panel.mode === 'expanded' && previousMode !== 'expanded') {
+      headingRef.current?.focus({ preventScroll: true })
+    }
+    if (panel.mode === 'card' && previousMode === 'expanded') {
+      const opener = openerRef.current
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+      else tabRef.current?.focus()
+    }
+  }, [panel.mode])
+
+  function expand() {
+    openerRef.current = document.activeElement
+    onExpand()
+  }
 
   useEffect(() => {
     if (panel.mode !== 'card' || !isSummaryOpen) return
@@ -127,9 +152,10 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
         onMouseLeave={() => setIsSummaryOpen(false)}
       >
         <button
+          ref={tabRef}
           type="button"
           className="destination-card__tab"
-          onClick={() => (isSummaryOpen ? onExpand() : setIsSummaryOpen(true))}
+          onClick={() => (isSummaryOpen ? expand() : setIsSummaryOpen(true))}
         >
           {content.header.name}
         </button>
@@ -143,7 +169,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
                 </span>
               ))}
             </span>
-            <button type="button" className="destination-card__hint" onClick={onExpand}>
+            <button type="button" className="destination-card__hint" onClick={expand}>
               Ver painel completo
             </button>
           </div>
@@ -157,7 +183,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
       <header className="destination-panel__header">
         <div>
           <p className="destination-panel__meta">{content.header.type} · {content.header.region}</p>
-          <h2>{content.header.name}</h2>
+          <h2 ref={headingRef} tabIndex={-1}>{content.header.name}</h2>
         </div>
         <button type="button" className="destination-panel__close" onClick={onCollapse}>
           Fechar
