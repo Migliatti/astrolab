@@ -21,7 +21,7 @@ As medições são sobre o fundo sólido #05070f. A cena 3D atrás varia, e as e
 
 ## Regras da skill que não se aplicam a um app 3D (justificativa)
 - **Regra 1 (tipo):** é um app de software/tech, um explorador 3D. A cena 3D é o conteúdo e não é efeito decorativo.
-- **Regra 2 (tipografia):** a interface fica em uma só família (Inter) de propósito. Não há títulos de marketing, e os painéis curtos (24rem, cerca de 45 a 50 caracteres) são de consulta, não texto corrido. A leitura de dados da cena passou da mono do sistema para a Inter hospedada, com algarismos tabulares, porque tem frases. A mono do sistema continua só em `.formula__expression` (fórmulas).
+- **Regra 2 (tipografia):** a interface fica em uma só família (Inter) de propósito. Não há títulos de marketing, e os painéis curtos (24rem, cerca de 45 a 50 caracteres) são de consulta, não texto corrido. A leitura de dados da cena passou da mono do sistema para a Inter hospedada, com algarismos tabulares, porque tem frases. Os tabulares foram conferidos no navegador: "1111" e "0000" medem os dois 103,8 px a 40 px (sem a regra: 65,1 e 100,9 px). A mono do sistema continua só em `.formula__expression` (fórmulas).
 - **Regra 3 (hero e margens):** não há hero; a tela inicial é a cena. As margens dos controles fixos são simétricas (1rem).
 - **Regra 5 ("1 de 3" no onboarding):** é o indicador de progresso do passo, uma informação de que a pessoa precisa, não um rótulo decorativo.
 - **Regra 6 (entrada):** não foi adicionada uma entrada animada, porque a cena 3D já é o movimento de abertura. Animar a interface por cima competiria com ela.
@@ -30,4 +30,4 @@ As medições são sobre o fundo sólido #05070f. A cena 3D atrás varia, e as e
 ## Capturas
 - Mesmo estado (onboarding aberto): `antes-desktop.png` / `depois-desktop.png` e `antes-celular.png` / `depois-celular.png` (1440×900 e 390×844).
 - Cena sem onboarding (depois): `depois-desktop-cena.png` e `depois-celular-cena.png`. No celular, a leitura de dados aparece acima da aba "Terra".
-Conferido: 208 testes, build e lint (só os avisos antigos em `.claude/skills/brainstorming`).
+Conferido: 208 testes, build e lint (sem erros; só avisos antigos, de antes desta branch: 2 em `.claude/skills/brainstorming` e 1 `react(only-export-components)` em `src/state/PreferencesProvider.jsx`).
