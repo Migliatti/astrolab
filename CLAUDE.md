@@ -1,10 +1,10 @@
-# CLAUDE.md — Kepler Lab
+# CLAUDE.md — Astrolab
 
 Este é o arquivo primário de instruções do projeto. `AGENTS.md` apenas aponta para cá.
 
 ## Projeto
 
-Kepler Lab é uma experiência web 3D didática, em pt-BR, para explorar a Via Láctea e seus destinos cósmicos. O escopo funcional está em [`specs/product-spec.md`](./specs/product-spec.md) e o plano de implementação em [`PLAN.md`](./PLAN.md).
+Astrolab é uma experiência web 3D didática, em pt-BR, para explorar a Via Láctea e seus destinos cósmicos. O escopo funcional está em [`specs/product-spec.md`](./specs/product-spec.md) e o plano de implementação em [`PLAN.md`](./PLAN.md).
 
 Stack: React 19 + Vite, Three.js via @react-three/fiber e @react-three/drei, Vitest, Oxlint. Requer Node.js 22.12+ ou 24+.
 

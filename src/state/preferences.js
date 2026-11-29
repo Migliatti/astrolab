@@ -2,6 +2,8 @@
 // sem matchMedia — quem consulta o navegador é o PreferencesProvider, que
 // passa o resultado como systemHints.
 
+// Chave mantida do nome antigo (Kepler Lab): trocar apagaria as preferências
+// já salvas de quem usa o site.
 export const PREFERENCES_STORAGE_KEY = 'kepler-lab:preferences'
 export const PREFERENCES_SCHEMA_VERSION = 2
 

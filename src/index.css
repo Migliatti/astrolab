@@ -1,9 +1,25 @@
+/* Fonte de texto hospedada no projeto (Inter, OFL 1.1): o site não depende da
+   fonte do sistema de cada aparelho (skill visual-sites-lazarus, regra 2). */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-600.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
 :root {
   --color-bg: #05070f;
   --color-text: #e8ecf8;
   --color-text-muted: #9aa3bd;
   --color-accent: #ffe38a;
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --sheet-card-height: 7.5rem;
 
@@ -89,6 +105,37 @@ button:hover,
 button:focus-visible {
   outline: 2px solid #ffe38a;
   outline-offset: 2px;
+}
+
+/* Resposta ao toque: o botão cede um pouco ao ser pressionado, com ease-out
+   curto (skill visual-sites-lazarus, regra 6). */
+button {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+:root[data-reduced-motion='on'] button {
+  transition: none;
+}
+
+:root[data-reduced-motion='on'] button:active {
+  transform: none;
+}
+
+/* Superfícies do navegador no tema: seleção, cursor, controles nativos e
+   barra de rolagem (skill visual-sites-lazarus, regra 4). */
+::selection {
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
+:root {
+  accent-color: var(--color-accent);
+  caret-color: var(--color-accent);
+  scrollbar-color: var(--color-text-muted) var(--color-bg);
 }
 
 .travel-status {
@@ -232,7 +279,9 @@ button:focus-visible {
   bottom: 1rem;
   left: 1rem;
   max-width: min(22rem, calc(100vw - 2rem));
-  color: rgb(154 163 189 / 45%);
+  /* 80% mantém a leitura discreta e dá 5,39:1 sobre o fundo (antes 45%,
+     2,39:1), já que a nota de escala ilustrativa precisa ser lida. */
+  color: rgb(154 163 189 / 80%);
   font: 0.66rem/1.45 var(--font-mono);
   letter-spacing: 0.02em;
   transition: color 200ms ease;
@@ -621,6 +670,11 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
+  /* A leitura de dados fica acima da aba do destino, que antes a cobria. */
+  .scene-readout {
+    bottom: 4.5rem;
+  }
+
   .nav-sidebar {
     width: 100%;
   }

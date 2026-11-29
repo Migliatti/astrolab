@@ -1,8 +1,8 @@
-# Kepler Lab
+# Astrolab
 
 > Experiência web 3D, em pt-BR, para explorar a Via Láctea com conteúdo científico curado.
 
-Kepler Lab é uma experiência didática e contemplativa que parte da Terra para aproximar pessoas curiosas de planetas, luas, estrelas, nebulosas e regiões da Via Láctea. O projeto combina exploração visual com explicações acessíveis, dados científicos e fontes institucionais.
+Astrolab é uma experiência didática e contemplativa que parte da Terra para aproximar pessoas curiosas de planetas, luas, estrelas, nebulosas e regiões da Via Láctea. O projeto combina exploração visual com explicações acessíveis, dados científicos e fontes institucionais.
 
 ## Estado do projeto
 

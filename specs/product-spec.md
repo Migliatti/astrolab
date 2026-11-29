@@ -1,10 +1,10 @@
-# Especificação de produto — Kepler Lab MVP
+# Especificação de produto — Astrolab MVP
 
 > Registro das decisões confirmadas durante o desenho do produto. Interface em pt-BR.
 
 ## Visão
 
-Kepler Lab é uma experiência 3D de exploração científica da Via Láctea para público geral curioso. A pessoa começa na Terra, navega por escalas exploratórias adaptadas e descobre destinos cósmicos por meio de conteúdo progressivo, visualmente contemplativo e cientificamente fundamentado.
+Astrolab é uma experiência 3D de exploração científica da Via Láctea para público geral curioso. A pessoa começa na Terra, navega por escalas exploratórias adaptadas e descobre destinos cósmicos por meio de conteúdo progressivo, visualmente contemplativo e cientificamente fundamentado.
 
 O produto não é um simulador astronômico de escala real nem um laboratório interativo no MVP. Quando tamanhos, distâncias ou velocidades forem adaptados para viabilizar a navegação, isso deve ser informado.
 
