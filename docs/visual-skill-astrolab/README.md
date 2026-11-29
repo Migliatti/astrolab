@@ -30,4 +30,4 @@ As medições são sobre o fundo sólido #05070f. A cena 3D atrás varia, e as e
 ## Capturas
 - Mesmo estado (onboarding aberto): `antes-desktop.png` / `depois-desktop.png` e `antes-celular.png` / `depois-celular.png` (1440×900 e 390×844).
 - Cena sem onboarding (depois): `depois-desktop-cena.png` e `depois-celular-cena.png`. No celular, a leitura de dados aparece acima da aba "Terra".
-Conferido: 208 testes, build e lint (sem erros; só avisos antigos, de antes desta branch: 2 em `.claude/skills/brainstorming` e 1 `react(only-export-components)` em `src/state/PreferencesProvider.jsx`).
+Conferido: 208 testes, build e lint (sem erros; só avisos antigos, de antes desta branch: 15 em `.claude/skills/brainstorming` e 1 `react(only-export-components)` em `src/state/PreferencesProvider.jsx`).
