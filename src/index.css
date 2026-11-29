@@ -282,7 +282,10 @@ button:active {
   /* 80% mantém a leitura discreta e dá 5,39:1 sobre o fundo (antes 45%,
      2,39:1), já que a nota de escala ilustrativa precisa ser lida. */
   color: rgb(154 163 189 / 80%);
-  font: 0.66rem/1.45 var(--font-mono);
+  /* Inter com algarismos tabulares: a leitura tem frases, então usa a fonte
+     hospedada em vez da mono do sistema. */
+  font: 0.66rem/1.45 var(--font-sans);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   transition: color 200ms ease;
 }
