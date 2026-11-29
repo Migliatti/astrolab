@@ -293,7 +293,7 @@ button:active {
 }
 
 .scene-readout:focus-visible {
-  outline: 1px dashed rgb(200 213 238 / 40%);
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 
