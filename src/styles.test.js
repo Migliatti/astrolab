@@ -142,3 +142,59 @@ describe('gestos no celular', () => {
     }
   })
 })
+
+// Fundo de um token rgb(r g b / a%) composto sobre uma cena (sem o blur).
+function compositeToken(name, scene) {
+  const m = code.match(new RegExp(`${name}:\\s*rgb\\((\\d+) (\\d+) (\\d+) / (\\d+)%\\)`))
+  expect(m, name).not.toBeNull()
+  const [r, g, b, a] = m.slice(1).map(Number)
+  const alpha = a / 100
+  return [r, g, b].map((c, i) => c * alpha + scene[i] * (1 - alpha))
+}
+
+describe('coerência do HUD nos painéis (correção de 29/11/2026, rodada 3)', () => {
+  const DARK = [3, 5, 12]
+  const WHITE = [255, 255, 255]
+
+  it('texto dos painéis de vidro passa 4.5 sobre cena escura e cena branca (vidro a 72%)', () => {
+    for (const scene of [DARK, WHITE]) {
+      const backdrop = compositeToken('--glass-bg', scene)
+      for (const name of ['--color-text', '--glass-text-muted', '--color-accent']) {
+        expect(ratio(token(name), backdrop), `${name} sobre ${scene}`).toBeGreaterThanOrEqual(4.5)
+      }
+      // Link e títulos de seção usam tons fixos.
+      expect(ratio(hexRgb('9fd0ff'), backdrop)).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(hexRgb('c8d5ee'), backdrop)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('texto secundário do HUD (notas) passa 4.5 também sobre cena branca (overlay a 80%)', () => {
+    const backdrop = compositeToken('--hud-bg', WHITE)
+    expect(ratio(token('--hud-muted'), backdrop)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('cartão, aba e painel usam a mono do HUD; textos corridos ficam na Inter', () => {
+    for (const selector of ['.destination-card', '.destination-panel', '.nav-sidebar']) {
+      expect(declarations(selector)['font-family'], selector).toMatch(/var\(--font-hud\)/)
+    }
+    expect(declarations('.destination-panel__section p')['font-family']).toMatch(/var\(--font-sans\)/)
+  })
+
+  it('moldura fina de todos os painéis é a do HUD', () => {
+    expect(declarations('.destination-surface').border).toMatch(/var\(--hud-frame\)/)
+    expect(declarations('.nav-sidebar')['border-right']).toMatch(/var\(--hud-frame\)/)
+  })
+
+  it('"Ver painel completo" tem pelo menos 8 px acima, para não encostar na linha de cima', () => {
+    expect(toPx(declarations('.destination-card__hint')['margin-top'])).toBeGreaterThanOrEqual(8)
+  })
+
+  it('a leitura de dados no celular abre por um botão de 44 px no canto superior', () => {
+    expect(declarations('.scene-readout-dock').top).toMatch(/0\.75rem/)
+    expect(toPx(declarations('.scene-readout-toggle')['min-height'])).toBeGreaterThanOrEqual(44)
+  })
+})
+
+function hexRgb(h) {
+  return h.match(/../g).map((x) => Number.parseInt(x, 16))
+}

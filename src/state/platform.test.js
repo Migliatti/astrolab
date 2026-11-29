@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { PLATFORMS, readPlatform, showsSceneReadout } from './platform.js'
+import { PLATFORMS, readPlatform, readoutStartsCollapsed } from './platform.js'
 
 describe('readPlatform', () => {
   it('reads a coarse pointer as touch and anything else as desktop', () => {
@@ -16,9 +16,9 @@ describe('readPlatform', () => {
   })
 })
 
-describe('showsSceneReadout', () => {
-  it('keeps the readout off touch: em celular a telemetria atrapalha a navegação', () => {
-    expect(showsSceneReadout(PLATFORMS.touch)).toBe(false)
-    expect(showsSceneReadout(PLATFORMS.desktop)).toBe(true)
+describe('readoutStartsCollapsed', () => {
+  it('no celular a leitura começa recolhida, para não cobrir a cena; no desktop, aberta', () => {
+    expect(readoutStartsCollapsed(PLATFORMS.touch)).toBe(true)
+    expect(readoutStartsCollapsed(PLATFORMS.desktop)).toBe(false)
   })
 })

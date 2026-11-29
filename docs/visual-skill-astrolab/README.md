@@ -15,6 +15,28 @@ Esta rodada corrige o HUD da rodada 1. A correção do Gabriel mandou um HUD nov
 
 Detalhes e fontes: `boas-praticas.md`.
 
+## Rodada 3 (correção do crítico, 29/11/2026)
+
+1. **Leitura de dados no celular.** Antes ela era escondida em toque. Agora aparece também no celular, recolhida: um botão de 44 px no canto superior esquerdo ("Dados do destino") abre e fecha a leitura. A regra mudou em `src/state/platform.js` (`readoutStartsCollapsed`, com teste; `showsSceneReadout` foi removida, porque ficou sempre verdadeira). No desktop nada muda: a leitura começa aberta no canto inferior.
+   - Medido em 390 px: botão recolhido em 13,5 a 169,3 px × 13,5 a 57,5 px. Aberta: 13,5 a 376,5 px × 66,5 a 197,2 px. Não encosta na barra (topo em 786,5 px) nem no cartão (topo em 558,3 px com o cartão aberto).
+   - Em 360 px a leitura aberta vai até 346,5 px, sem cobrir a barra (topo em 682,5 px).
+   - O aviso de viagem ("Viajando para…", com "Pular") desceu para 4,25 rem no celular. Antes ele cobria o botão de dados. Medido: pílula em 76,5 a 115,3 px, sem sobreposição com o botão (13,5 a 57,5 px).
+2. **Coerência visual.** A moldura fina (`--hud-frame`) e a JetBrains Mono nos rótulos e dados passam para a aba do destino, o cartão, o painel completo e a navegação. Ficam na Inter os textos corridos longos (parágrafos do painel, notas, fontes), porque mono de largura fixa cansa em parágrafos. Configurações também usam o tom secundário novo.
+   - Contraste do texto dos painéis, sobre o vidro a 72% (`--glass-bg`), composto sobre cena escura e cena branca: texto #f1f5ff 18,36:1 e 7,65:1; destaque #ffe38a 15,84:1 e 6,60:1; link #9fd0ff 12,35:1 e 5,15:1; títulos #c8d5ee 13,56:1 e 5,65:1.
+   - O cinza antigo do texto secundário (#9aa3bd) caía a **3,32:1** sobre cena branca. Por isso os textos secundários dos painéis usam `--glass-text-muted` (#c8d5ee). `--color-text-muted` continua igual no resto do app.
+   - Notas do HUD (`--hud-muted`, #b4bdd0): 10,60:1 sobre cena escura e 6,02:1 sobre branca.
+   - Os testes de contraste estão em `src/styles.test.js`, e recalculam tudo a partir dos tokens.
+3. **Cartão aberto (390 e 360 px).** "Ver painel completo" ganhou 8 px de respiro (`margin-top: 0.5rem`). Medido: 9,0 px de espaço entre a linha "Massa" e o link, e 26,2 px entre o link e a barra. A linha "Massa" aparece inteira, e o link não é coberto (`elementFromPoint`). Captura: `rodada-2-celular-390-cartao-aberto.png`.
+4. **Variações A, B e C no celular.** Recapturadas com toque emulado, 390×844, com a leitura aberta por toque (o estado real). Arquivos: `hud-variacoes/atual-celular.png`, `variacao-a-ambar-celular.png`, `variacao-b-verde-celular.png`, `variacao-c-ciano-celular.png`.
+5. **WCAG 2.5.7 (arrasto), registrado.** Ver a seção abaixo.
+
+## WCAG 2.5.7 (arrasto na cena): o que existe e o que falta
+O critério 2.5.7 (AA) exige que uma função feita por arrasto também tenha uma alternativa de um único toque ou clique, salvo se o arrasto for essencial. Fonte: WCAG 2.2, lida em 29/11/2026 (ver `boas-praticas.md`).
+
+- **Existe (um toque):** escolher um destino pela lista de Navegação (o toque na linha seleciona, o segundo toque viaja). Também um toque num corpo da cena: o primeiro seleciona, o segundo viaja (`CelestialBodies.jsx`). Assim, a câmera chega a cada destino sem arrastar.
+- **Falta:** girar a câmera e deslocá-la (pan) por arrasto não tem alternativa de um toque. Zoom por roda ou pinça não é arrasto de um dedo, então não entra no critério. Não há botões para girar ou aproximar.
+- **Decisão pendente do Gabriel**, uma de três: (a) acrescentar botões de um toque para girar e aproximar a câmera; (b) aceitar o arrasto como essencial à exploração 3D e registrar isso como exceção do critério; (c) manter o arrasto e não acrescentar nada, aceitando o risco de não atender 2.5.7. Não escolhi entre elas.
+
 ## Contraste do HUD (calculado, não estimado)
 O HUD fica sobre a cena com um fundo `rgb(3 9 23 / 80%)`. O fundo efetivo é a cor desse overlay composta sobre a cena. A conta usa a luminância relativa do WCAG.
 
@@ -52,7 +74,7 @@ Menor lado de cada alvo, em px. Nenhum fica abaixo de 44, e nenhum fica coberto 
 | Pular (aviso de viagem) | 44 | 54 × 44 |
 
 ## Provas (como foram feitas)
-- `npx vitest run`: **35 arquivos, 235 testes, todos passam**. Novos nesta correção: `src/utils/hudLabels.test.js` (5 testes: mapa, fallback, texto completo intacto, cobertura do catálogo, nomes únicos) e o contraste sobre cena escura e branca em `src/styles.test.js`. Da rodada anterior: `src/utils/focusTrap.test.js` (9) e `src/state/overlays.test.js` (4).
+- `npx vitest run`: **35 arquivos, 241 testes, todos passam**. Novos nesta correção: `src/utils/hudLabels.test.js` (5 testes: mapa, fallback, texto completo intacto, cobertura do catálogo, nomes únicos) e o contraste sobre cena escura e branca em `src/styles.test.js`. Da rodada anterior: `src/utils/focusTrap.test.js` (9) e `src/state/overlays.test.js` (4).
 - `npm run build`: passa (exit 0).
 - `npm run lint`: exit 0. Restam 16 avisos antigos: 15 em `.claude/skills/brainstorming` e 1 `react(only-export-components)` em `src/state/PreferencesProvider.jsx`. Nenhum é desta rodada.
 - **Alvos (Playwright, Chromium, 390×844 e 360×740, toque emulado):** medição de cada botão, link, campo e rótulo em 6 estados (inicial, navegação aberta, cartão aberto, painel expandido, configurações, onboarding) e na viagem, 105 medições no total. Menor lado de todo alvo: 44 px ou mais. Espaçamento: nos estados sem camada por cima (inicial, cartão, painel, viagem), nenhum par de alvos fica abaixo de 8 px. Nos estados em que a navegação, as configurações ou o onboarding cobrem a tela, os pares próximos são alvos escondidos por essa camada, não vizinhos visíveis. No rodapé, Navegação e Configurações ficam com 9 px de distância em 360 px.
@@ -73,7 +95,7 @@ Menor lado de cada alvo, em px. Nenhum fica abaixo de 44, e nenhum fica coberto 
 - **Zoom e reflow:** não foi testado a 200% nem a 400% de zoom, nem em paisagem.
 - **Contraste sobre pixels da cena:** os contrastes são calculados com o overlay sobre um fundo escuro e um branco. Não medi pixels reais atrás do HUD.
 - **Câmera 3D por teclado:** não opera por teclado. Destinos e viagem operam (lista de navegação).
-- **Arrasto da câmera sem alternativa de um toque (WCAG 2.5.7):** pendente de decisão do Gabriel (botões para girar ou aproximar).
+- **Girar e deslocar a câmera por arrasto (WCAG 2.5.7):** decisão pendente do Gabriel. Ver a seção "WCAG 2.5.7" abaixo.
 - **Alvo ideal de 48 px:** não aplicado como mínimo.
 - **Apple HIG (44 pt) e Material (48 dp):** não confirmados nesta rodada. As páginas não trouxeram o texto. Ver `boas-praticas.md`.
 - **Carregamento da fonte no celular:** não medido em rede lenta. As fontes são locais em `public/fonts`.
@@ -82,7 +104,7 @@ Menor lado de cada alvo, em px. Nenhum fica abaixo de 44, e nenhum fica coberto 
 ## Rodada 1: o que mudou depois desta rodada
 Itens da rodada 1 que o HUD novo substitui ou altera:
 - **Item 3 (leitura a 80% de opacidade):** superado. A leitura usa o token `--hud-text` (#d7dde9), e o fundo do HUD é `--hud-bg`, rgb(3 9 23 / 80%).
-- **Item 4 (leitura acima da aba no celular):** mantido, com nova posição. A leitura fica em `bottom: 7.5rem` na faixa de 700 px. No celular de toque ela não é mostrada (regra de `showsSceneReadout`, que já existia).
+- **Item 4 (leitura acima da aba no celular):** mantido, com nova posição. A leitura fica em `bottom: 7.5rem` na faixa de 700 px. Na rodada 3 ela passou a aparecer também no celular, recolhida (ver rodada 3).
 - **Item 5 (cursor e botões na cor do tema):** os botões cedem a 0,97 ao serem pressionados, e isso continua valendo (regra 6 da skill). Seleção de texto, cursor e barra de rolagem também continuam.
 - **Item 6 (foco na leitura de dados):** continua com o destaque #ffe38a, agora com contorno sólido de 2 px.
 - **Item 7 (teste de contraste de 80%):** substituído pelos testes do HUD novo em `src/styles.test.js`.

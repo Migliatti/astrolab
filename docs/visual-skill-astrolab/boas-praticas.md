@@ -36,7 +36,7 @@ Não foram lidas nesta rodada: o critério 1.4.3 (contraste) e o 1.4.11 (contras
 
 | Prática | Fonte | Aplicado | Onde | Ficou de fora |
 |---|---|---|---|---|
-| Arrasto com alternativa de um toque | WCAG 2.5.7 [F] | Parcial. A escolha de destino tem alternativa de um toque (lista da navegação e cartão). A rotação da câmera por arrasto não tem alternativa, e isso não foi resolvido. | - | Pendente de decisão do Gabriel: botões para girar ou aproximar a câmera. |
+| Arrasto com alternativa de um toque | WCAG 2.5.7 [F] (AA) | Parcial. Destinos têm alternativa de um toque: a lista de Navegação (toque seleciona, segundo toque viaja) e um toque num corpo da cena (idem). Girar e deslocar a câmera por arrasto não tem alternativa. | Lista de Navegação (`NavSidebar.jsx`) e `CelestialBodies.jsx`. | Decisão pendente do Gabriel: (a) botões de um toque para girar e aproximar; (b) exceção de arrasto essencial; (c) manter e aceitar o risco. Ver README, seção "WCAG 2.5.7". |
 | Gestos da cena não rolam a página | Prática do brief (touch-action) | Sim. | `.exploration-scene canvas { touch-action: none !important }`. O `!important` é necessário porque o OrbitControls grava `touch-action: auto` inline ao desmontar. | - |
 | Painéis rolam sozinhos | Prática do brief | Sim. | `overscroll-behavior: contain` em `.destination-panel__body`, `.nav-sidebar` e `.settings-panel`. | - |
 | Uso com uma mão | Prática do brief | Sim. | Em até 700 px, `.site-header` vira uma barra fixa no rodapé com Navegação, Configurações e Ajuda. O cartão do destino fica logo acima dela. | - |
@@ -82,3 +82,13 @@ Não foram lidas nesta rodada: o critério 1.4.3 (contraste) e o 1.4.11 (contras
 - A câmera 3D não é operada por teclado (WCAG 2.1.1): os destinos e a viagem são.
 - 48 px como alvo ideal: não aplicado como mínimo.
 - Números da Apple HIG e do Material Design: não confirmados nesta rodada.
+
+## Rodada 3 (29/11/2026)
+
+| Prática | Fonte | Aplicado | Onde | Ficou de fora |
+|---|---|---|---|---|
+| Informação disponível no toque: a leitura de dados aparece também no celular, recolhida por um botão de 44 px | NN/g, heurística 1 (visibilidade do status) [B]; WCAG 2.5.5 [F] para o alvo | Sim. Botão "Dados do destino" no canto superior; a leitura não cobre a barra nem o cartão. | `src/components/SceneReadout.jsx`, `src/state/platform.js`, `src/index.css` (`.scene-readout-dock`). | - |
+| Aviso de estado não cobre o controle que ele precisa: o aviso de viagem desce para não cobrir o botão de dados | WCAG 2.4.11 [F] (AA) | Sim. Medido: sem sobreposição em 390 e 360 px. | `src/index.css` (`.travel-status` no celular). | Em telas muito baixas, a pílula pode cobrir parte da leitura aberta. Não medido abaixo de 740 px. |
+| Contraste dos textos de painel sobre vidro translúcido, nos dois casos (cena escura e branca) | Skill visual-sites-lazarus, regra 4 (4,5:1); WCAG 1.4.3 [NV] | Sim. O cinza antigo (#9aa3bd) caía a 3,32:1 sobre cena branca; usa-se #c8d5ee nos textos secundários dos painéis. | `src/index.css` (`--glass-text-muted`), `src/styles.test.js`. | Pixels reais atrás do vidro não foram medidos. |
+| Espaço entre o texto e o link vizinho (não encostar) | web.dev, espaçamento de 8 px [F] | Sim. "Ver painel completo" com 9,0 px acima. | `.destination-card__hint` (`margin-top`). | - |
+| Mono para dados e títulos; Inter para texto corrido longo | Boa prática de legibilidade (decisão de projeto, justificada no README) | Sim. | `index.css`: cartão, aba, painel e navegação. | Sem fonte de pesquisa lida nesta rodada para o uso de mono; a justificativa é de projeto. |

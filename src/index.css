@@ -45,6 +45,9 @@
   --hud-muted: #b4bdd0;
   --hud-frame: rgb(255 227 138 / 45%);
   --hud-bg: rgb(3 9 23 / 80%);
+  /* Texto secundário sobre o vidro dos painéis: #9aa3bd cai a 3,3:1 sobre cena
+     branca; este tom passa 4,5:1 nos dois casos (ver styles.test.js). */
+  --glass-text-muted: #c8d5ee;
 
   /* Vidro dos painéis. Alto contraste redefine estes tokens em vez de
      reescrever cada painel. */
@@ -257,9 +260,10 @@ button:active {
   overflow: auto;
   overscroll-behavior: contain;
   padding: 1rem;
-  border-right: 1px solid #7183a9;
+  border-right: 1px solid var(--hud-frame);
   color: #f1f5ff;
   background: var(--glass-bg-solid);
+  font-family: var(--font-hud);
   font-size: 0.78rem;
 }
 
@@ -330,7 +334,7 @@ button:active {
 
 .search-empty {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
   font-size: 0.78rem;
 }
 
@@ -381,6 +385,34 @@ button:active {
   color: var(--hud-muted);
 }
 
+/* Celular: a leitura começa recolhida no canto superior, e um botão de 44 px a
+   abre. Fica fora da faixa da barra de controles e do cartão do destino. */
+.scene-readout-dock {
+  position: fixed;
+  z-index: 2;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.scene-readout-toggle {
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--hud-text);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-frame);
+  border-radius: 0;
+}
+
+.scene-readout-dock .scene-readout {
+  position: static;
+  max-width: none;
+  margin-top: 0.5rem;
+}
+
 /* Cursor de terminal: pisca devagar e para com "reduzir movimento". */
 .scene-readout::after {
   content: '';
@@ -418,7 +450,7 @@ button:active {
   position: fixed;
   z-index: 3;
   right: 1rem;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--hud-frame);
   border-radius: 0.9rem;
   color: #f1f5ff;
   background: var(--glass-bg);
@@ -433,6 +465,7 @@ button:active {
   width: min(16rem, calc(100vw - 2rem));
   padding: 0;
   text-align: left;
+  font-family: var(--font-hud);
   font-size: 0.75rem;
   transition: gap 150ms ease, padding 150ms ease;
 }
@@ -475,7 +508,7 @@ button:active {
 }
 
 .destination-card__fact span {
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
   font-size: 0.66rem;
 }
 
@@ -486,6 +519,7 @@ button:active {
 .destination-card__hint {
   width: 100%;
   min-height: 44px;
+  margin-top: 0.5rem;
   padding: 0.6rem 0;
   border: none;
   color: #ffe38a;
@@ -504,6 +538,7 @@ button:active {
   display: flex;
   flex-direction: column;
   width: min(24rem, calc(100vw - 2rem));
+  font-family: var(--font-hud);
   font-size: 0.82rem;
 }
 
@@ -522,7 +557,7 @@ button:active {
 
 .destination-panel__meta {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
   font-size: 0.7rem;
 }
 
@@ -552,8 +587,11 @@ button:active {
   text-transform: uppercase;
 }
 
-.destination-panel__section p {
+/* Texto corrido longo fica na Inter: mono de largura fixa cansa em parágrafos. */
+.destination-panel__section p,
+.destination-panel__impact {
   margin: 0 0 0.6rem;
+  font-family: var(--font-sans);
 }
 
 .destination-panel__facts {
@@ -563,7 +601,7 @@ button:active {
 }
 
 .destination-panel__facts dt {
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
   font-size: 0.7rem;
 }
 
@@ -584,7 +622,8 @@ button:active {
 }
 
 .destination-panel__notice {
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-style: italic;
 }
@@ -752,13 +791,13 @@ button:active {
 .settings-option small {
   display: block;
   font-size: 0.78rem;
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
 }
 
 .settings-group__note {
   margin: 0.4rem 0 0;
   font-size: 0.78rem;
-  color: var(--color-text-muted);
+  color: var(--glass-text-muted);
 }
 
 .body-label {
@@ -798,6 +837,13 @@ button:active {
   .help-toggle {
     position: static;
     z-index: auto;
+  }
+
+  /* O aviso de viagem desce para logo abaixo do botão de dados, para não cobri-lo
+     (e ao Pular). Fica acima da leitura aberta, que é temporária. */
+  .travel-status {
+    top: 4.25rem;
+    z-index: 3;
   }
 
   /* Com o cartão aberto, o resumo e o "Ver painel completo" crescem para cima
