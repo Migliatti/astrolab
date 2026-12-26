@@ -1,28 +1,18 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { CAMERA_TRAVEL_MIN_DISTANCE } from './cameraTravel.js'
-import { CameraTraveller } from './CameraTraveller.jsx'
-import { EARTH_CAMERA_POSITION } from './layout.js'
+import { ARRIVAL_DIRECTION } from './cameraTravel.js'
+import { FIELD_OF_VIEW, VIEW_DISTANCE } from './scaleView.js'
 import { Starfield } from './Starfield.jsx'
 
-export function SceneCanvas({ children, travel, sceneDestinations, onTravelComplete }) {
+const CAMERA = { position: ARRIVAL_DIRECTION.map((value) => value * VIEW_DISTANCE), fov: FIELD_OF_VIEW }
+
+export function SceneCanvas({ children, isTravelling }) {
   return (
-    <Canvas camera={{ position: EARTH_CAMERA_POSITION, fov: 48 }} dpr={[1, 1.5]}>
+    <Canvas camera={CAMERA} dpr={[1, 1.5]}>
       <color attach="background" args={['#03050c']} />
       <Starfield />
       {children}
-      <CameraTraveller
-        travel={travel}
-        sceneDestinations={sceneDestinations}
-        onTravelComplete={onTravelComplete}
-      />
-      <OrbitControls
-        makeDefault
-        enabled={travel?.status !== 'travelling'}
-        enablePan
-        minDistance={CAMERA_TRAVEL_MIN_DISTANCE}
-        maxDistance={90}
-      />
+      <OrbitControls makeDefault enabled={!isTravelling} enablePan zoomSpeed={2.5} />
     </Canvas>
   )
 }

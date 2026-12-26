@@ -4,9 +4,9 @@
 
 ## Visão
 
-Astrolab é uma experiência 3D de exploração científica da Via Láctea para público geral curioso. A pessoa começa na Terra, navega por escalas exploratórias adaptadas e descobre destinos cósmicos por meio de conteúdo progressivo, visualmente contemplativo e cientificamente fundamentado.
+Astrolab é uma experiência 3D de exploração científica da Via Láctea para público geral curioso. A pessoa começa na Terra, navega por um mapa em escala real e descobre destinos cósmicos por meio de conteúdo progressivo, visualmente contemplativo e cientificamente fundamentado.
 
-O produto não é um simulador astronômico de escala real nem um laboratório interativo no MVP. Quando tamanhos, distâncias ou velocidades forem adaptados para viabilizar a navegação, isso deve ser informado.
+O mapa usa posições e tamanhos reais, com zoom por camadas da Terra à Via Láctea. O produto não é um laboratório interativo no MVP. Quando tamanhos, distâncias ou velocidades forem adaptados para viabilizar a navegação, isso deve ser informado.
 
 ## Experiência principal
 
@@ -103,5 +103,4 @@ Alpha Centauri, Sirius, Betelgeuse, Nebulosa de Órion, Nebulosa do Caranguejo, 
 - jornadas guiadas;
 - notícias ou conteúdo externo em tempo real;
 - contas, nuvem, destinos salvos e retomada de sessão;
-- modo de escala real;
 - busca na web.

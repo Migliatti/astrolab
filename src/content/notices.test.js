@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { BLACK_HOLE_NOTICE, SCALE_NOTICE } from './notices.js'
 
 describe('notices', () => {
-  it('states explicitly that visual positions and sizes are illustrative', () => {
+  it('states what follows the real scale and what is illustrative', () => {
     expect(SCALE_NOTICE).toMatch(/posições e tamanhos/i)
+    expect(SCALE_NOTICE).toMatch(/escala real/i)
     expect(SCALE_NOTICE).toMatch(/ilustrativ/i)
   })
 

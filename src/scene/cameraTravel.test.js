@@ -1,137 +1,45 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CAMERA_TRAVEL_DURATION_MS,
-  CAMERA_TRAVEL_MAX_OVERSHOOT,
-  CAMERA_TRAVEL_MIN_DISTANCE,
-  easeTravelProgress,
-  getCameraPositionAt,
-  getCameraTravelFrame,
-  getDestinationCameraPosition,
-  getTravelDurationMs,
-  TRAVEL_DURATIONS_MS,
+  ARRIVAL_DIRECTION, getArrivalView, getFlightView, getTravelDurationMs, TRAVEL_DURATIONS_MS,
 } from './cameraTravel.js'
 
+const steps = Array.from({ length: 101 }, (_, i) => i / 100)
+
 describe('camera travel', () => {
-  it('uses a short, stable illustrative duration', () => {
-    expect(CAMERA_TRAVEL_DURATION_MS).toBe(3000)
-  })
+  const earth = { focus: [1, 0, 0], span: 0.0003 }
+  const sirius = { focus: [540_000, 0, 0], span: 0.05 }
 
-  it('frames a large destination from an offset based on its illustrative radius', () => {
-    expect(getDestinationCameraPosition({ position: [5, -0.2, 2], radius: 2 })).toEqual([
-      5,
-      5.8,
-      12,
-    ])
-  })
-
-  it('frames Sagittarius A* using its illustrative radius', () => {
-    expect(getDestinationCameraPosition({ position: [-42, -3, 24], radius: 1.1 })).toEqual([
-      -42,
-      0.30000000000000027,
-      29.5,
-    ])
-  })
-
-  it('floors small destinations at the standard minimum camera distance instead of the radius offset', () => {
-    const position = [5, -0.2, 2]
-    const result = getDestinationCameraPosition({ position, radius: 0.5 })
-    const distanceFromTarget = Math.hypot(
-      result[0] - position[0],
-      result[1] - position[1],
-      result[2] - position[2],
-    )
-
-    expect(distanceFromTarget).toBeCloseTo(CAMERA_TRAVEL_MIN_DISTANCE)
-  })
-
-  it('keeps the camera at its origin before travel and at its target after travel', () => {
-    const origin = [0, 9, 24]
-    const destination = [5, 1.3, 4.5]
-
-    expect(getCameraPositionAt(origin, destination, 0)).toEqual(origin)
-    expect(getCameraPositionAt(origin, destination, 1)).toEqual(destination)
-  })
-
-  it('clamps progress below zero to the origin and above one to the target', () => {
-    const origin = [0, 9, 24]
-    const destination = [5, 1.3, 4.5]
-
-    expect(getCameraPositionAt(origin, destination, -0.1)).toEqual(origin)
-    expect(getCameraPositionAt(origin, destination, 1.1)).toEqual(destination)
-  })
-
-  it('moves through the midpoint halfway through the journey', () => {
-    expect(getCameraPositionAt([0, 0, 0], [8, 4, -2], 0.5)).toEqual([4, 2, -1])
-  })
-})
-
-describe('camera travel frame', () => {
-  const destination = { position: [5, -0.2, 2], radius: 2 }
-  const originPosition = [0, 9, 24]
-  const originTarget = [0, 0, 0]
-
-  it('starts at the origin position looking at the origin target', () => {
-    expect(getCameraTravelFrame({ originPosition, originTarget, destination, progress: 0 })).toEqual({
-      position: originPosition,
-      target: originTarget,
-    })
-  })
-
-  it('ends framed on the destination and looking at its centre', () => {
-    expect(getCameraTravelFrame({ originPosition, originTarget, destination, progress: 1 })).toEqual({
-      position: [5, 5.8, 12],
-      target: [5, -0.2, 2],
-    })
-  })
-
-  it('moves the orbit target along with the camera so orientation never snaps', () => {
-    const frame = getCameraTravelFrame({ originPosition, originTarget, destination, progress: 0.5 })
-    const eased = easeTravelProgress(0.5)
-
-    expect(frame.target).toEqual(originTarget.map((c, i) => c + (destination.position[i] - c) * eased))
-    expect(frame.position).toEqual(originPosition.map((c, i) => c + ([5, 5.8, 12][i] - c) * eased))
-  })
-
-  it('lets the camera overshoot slightly past the destination before settling', () => {
-    const peak = Math.max(
-      ...Array.from({ length: 300 }, (_, i) => easeTravelProgress(i / 300)),
-    )
-    const frame = getCameraTravelFrame({ originPosition, originTarget, destination, progress: 2 / 3 })
-
-    expect(peak).toBeGreaterThan(1)
-    expect(frame.target[0]).toBeGreaterThan(destination.position[0])
-  })
-})
-
-describe('easeTravelProgress', () => {
   it('starts at the origin and ends exactly at the destination', () => {
-    expect(easeTravelProgress(0)).toBe(0)
-    expect(easeTravelProgress(1)).toBe(1)
+    expect(getFlightView(earth, sirius, 0)).toBe(earth)
+    expect(getFlightView(earth, sirius, 1)).toBe(sirius)
   })
 
-  it('clamps time outside the journey', () => {
-    expect(easeTravelProgress(-0.5)).toBe(0)
-    expect(easeTravelProgress(1.5)).toBe(1)
+  it('zooms out far enough to see both ends before moving', () => {
+    const peak = Math.max(...steps.map((progress) => getFlightView(earth, sirius, progress).span))
+    expect(peak).toBeGreaterThan(540_000)
   })
 
-  it('accelerates quickly and never moves backwards before first reaching the destination', () => {
-    let previous = 0
-    for (let i = 1; i <= 100; i += 1) {
-      const value = easeTravelProgress(i / 300)
-      expect(value).toBeGreaterThanOrEqual(previous)
-      previous = value
+  it('never loses the destination: when zoomed in again, it is already centred', () => {
+    for (const progress of steps.filter((value) => value > 0.65)) {
+      const { focus, span } = getFlightView(earth, sirius, progress)
+      expect(Math.abs(focus[0] - sirius.focus[0])).toBeLessThan(span)
     }
-    expect(easeTravelProgress(0.1)).toBeGreaterThan(0.1)
   })
 
-  it('keeps the elastic overshoot subtle', () => {
-    const peak = Math.max(
-      ...Array.from({ length: 1000 }, (_, i) => easeTravelProgress(i / 1000)),
-    )
+  it('zooms in and out in place without a detour', () => {
+    const wide = { focus: earth.focus, span: 100 }
+    for (const [from, to] of [[earth, wide], [wide, earth]]) {
+      const spans = steps.map((progress) => getFlightView(from, to, progress).span)
+      expect(Math.max(...spans)).toBeLessThanOrEqual(100.0001)
+      expect(Math.min(...spans)).toBeGreaterThanOrEqual(0.000299)
+    }
+  })
 
-    expect(peak).toBeGreaterThan(1)
-    expect(peak).toBeLessThanOrEqual(1 + CAMERA_TRAVEL_MAX_OVERSHOOT)
-    expect(CAMERA_TRAVEL_MAX_OVERSHOOT).toBeLessThanOrEqual(0.03)
+  it('frames a destination by its real size', () => {
+    expect(getArrivalView({ position: [1, 2, 3], realRadius: 2 })).toEqual({
+      focus: [1, 2, 3], span: 2 * Math.sqrt(34),
+    })
+    expect(Math.hypot(...ARRIVAL_DIRECTION)).toBeCloseTo(1)
   })
 })
 

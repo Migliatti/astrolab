@@ -6,10 +6,24 @@ import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 
+import { GALACTIC_CENTER_DIRECTION, GALACTIC_POLE } from './layout.js'
 import { getSkyMap } from './planetMap.js'
 import { buildStarfield } from './starfield.js'
 
 const NO_RAYCAST = () => null
+
+// Gira a faixa pintada em planetMap.js para o plano real da galáxia, com o brilho
+// central na direção de Sagitário. Os dois vetores da esquerda são o polo e o
+// centro da faixa como ela foi pintada.
+function basis(pole, centre) {
+  const y = new THREE.Vector3(...pole).normalize()
+  const z = new THREE.Vector3().crossVectors(new THREE.Vector3(...centre), y).normalize()
+  return new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)
+}
+const SKY_ROTATION = new THREE.Quaternion().setFromRotationMatrix(
+  basis(GALACTIC_POLE, GALACTIC_CENTER_DIRECTION)
+    .multiply(basis([0.2, 0.86, -0.42], [-0.66, 0.52, 0.75]).transpose()),
+)
 
 const STAR_VERTEX = /* glsl */ `
 attribute float size;
@@ -48,7 +62,7 @@ export function Starfield() {
 
   return (
     <>
-      <mesh raycast={NO_RAYCAST} frustumCulled={false} renderOrder={-2}>
+      <mesh raycast={NO_RAYCAST} frustumCulled={false} renderOrder={-2} quaternion={SKY_ROTATION}>
         <sphereGeometry args={[400, 48, 32]} />
         <meshBasicMaterial map={sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} />
       </mesh>

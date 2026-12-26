@@ -69,8 +69,8 @@ describe('estilo global (skill visual-sites-lazarus)', () => {
     expect(css).toMatch(/scrollbar-color:/)
   })
 
-  it('a interface usa a Inter hospedada no projeto', () => {
-    expect(css).toMatch(/@font-face[^}]*Inter[^}]*\/fonts\/inter-400\.woff2/)
+  it('a interface usa a B612 hospedada no projeto', () => {
+    expect(css).toMatch(/@font-face[^}]*B612[^}]*\/fonts\/b612-400\.woff2/)
   })
 })
 

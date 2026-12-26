@@ -2,7 +2,8 @@
 // o perfil vem de appearance.js e cada decoração tem seu próprio adaptador.
 
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
 
 import { getBodyAppearance } from './appearance.js'
 import { BlackHole } from './BlackHole.jsx'
@@ -14,6 +15,12 @@ import { CategoryEffects } from './CategoryEffects.jsx'
 import { Halo } from './Halo.jsx'
 import { getLightDirection } from './lighting.js'
 import { LuminousBody } from './LuminousBody.jsx'
+import { Reticle } from './Reticle.jsx'
+import { placeBody } from './scaleView.js'
+
+const UP = new THREE.Vector3(0, 1, 0)
+
+const NO_RAYCAST = () => null
 
 function SpinningGroup({ spin, children }) {
   const ref = useRef(null)
@@ -29,6 +36,8 @@ function SpinningGroup({ spin, children }) {
 
 function CelestialBody({
   destination,
+  parent,
+  viewRef,
   selectedId,
   currentLocationId,
   hoveredId,
@@ -38,7 +47,13 @@ function CelestialBody({
   onSelectDestination,
   onConfirmTravel,
 }) {
-    const { id, name, category, position, radius } = destination
+    const { id, name, category, position, radius, realRadius, diffuse, pole } = destination
+    const groupRef = useRef(null)
+    const [isShown, setIsShown] = useState(false)
+    const tilt = useMemo(
+      () => (pole ? new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...pole)) : undefined),
+      [pole],
+    )
     const appearance = useMemo(
       () => getBodyAppearance(id, category, { reducedMotion }),
       [id, category, reducedMotion],
@@ -54,7 +69,22 @@ function CelestialBody({
       radius, art: appearance.art, color: appearance.color, moving: !reducedMotion, highlighted: isHighlighted,
     }
 
+    useFrame(({ camera }) => {
+      const placed = placeBody({
+        body: destination, parent, view: viewRef.current, camera: camera.position.toArray(), highlighted: isHighlighted,
+      })
+      groupRef.current.position.fromArray(placed.position)
+      groupRef.current.scale.setScalar(Math.max(placed.radius / radius, 1e-9))
+      setIsShown(placed.presence > 0.05)
+    }, -0.4)
+
+    // Uma nebulosa envolve outros corpos: o ponteiro passa por ela até o menor.
+    function coversSmallerBody({ intersections }) {
+      return diffuse && intersections.some(({ object }) => object.userData.realRadius < realRadius)
+    }
+
     function handlePointerOver(event) {
+      if (coversSmallerBody(event)) return
       event.stopPropagation()
       document.body.style.cursor = isCurrentLocation ? 'default' : 'pointer'
       onHoverChange(id)
@@ -67,6 +97,7 @@ function CelestialBody({
     }
 
     function handleClick(event) {
+      if (coversSmallerBody(event)) return
       event.stopPropagation()
       if (isCurrentLocation) return
       if (isSelected) {
@@ -77,7 +108,7 @@ function CelestialBody({
     }
 
     return (
-      <group position={position} scale={isSelected ? 1.25 : 1}>
+      <group ref={groupRef} visible={isShown} quaternion={tilt}>
         <SpinningGroup spin={appearance.spin}>
           {hasSurface && (
             <BodySurface id={id} radius={radius} light={light} highlighted={isHighlighted} moving={!reducedMotion} />
@@ -88,7 +119,13 @@ function CelestialBody({
 
         {/* A decoração nunca responde ao raycaster: quem recebe o ponteiro é
             esta esfera invisível, um pouco maior que o corpo. */}
-        <mesh onPointerOver={handlePointerOver} onPointerOut={handlePointerOut} onClick={handleClick}>
+        <mesh
+          userData={{ realRadius }}
+          raycast={isShown ? THREE.Mesh.prototype.raycast : NO_RAYCAST}
+          onPointerOver={handlePointerOver}
+          onPointerOut={handlePointerOut}
+          onClick={handleClick}
+        >
           <sphereGeometry args={[radius * 1.05, 20, 14]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
@@ -98,13 +135,15 @@ function CelestialBody({
         <BodyRing radius={radius} ring={appearance.ring} light={light} />
         <CategoryEffects id={id} radius={radius} particles={appearance.particles} />
 
-        {showSceneLabels && <BodyLabel name={name} radius={radius} />}
+        {isHighlighted && <Reticle radius={radius} />}
+        {showSceneLabels && isShown && <BodyLabel name={name} radius={radius} />}
       </group>
     )
 }
 
 export function CelestialBodies({ destinations, ...props }) {
   return destinations.map((destination) => {
-    return <CelestialBody key={destination.id} destination={destination} {...props} />
+    const parent = destinations.find(({ id }) => id === destination.parentId)
+    return <CelestialBody key={destination.id} destination={destination} parent={parent} {...props} />
   })
 }

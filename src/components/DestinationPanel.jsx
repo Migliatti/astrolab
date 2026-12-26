@@ -108,11 +108,9 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
   }
 
   useEffect(() => {
-    if (panel.mode !== 'expanded' || !panel.focusSectionId) return
-    bodyRef.current
-      ?.querySelector(`[data-section="${panel.focusSectionId}"]`)
-      ?.scrollIntoView({ block: 'start' })
-  }, [panel.mode, panel.focusSectionId, destination.id])
+    // A leitura começa do topo ao abrir e ao trocar de destino.
+    if (panel.mode === 'expanded') bodyRef.current?.scrollTo(0, 0)
+  }, [panel.mode, destination.id])
 
   // Foco entra no painel ao abrir e volta ao controle que o abriu (o resumo
   // 'Ver painel completo' ou a aba do destino) ao fechar, por Fechar ou Esc.
@@ -196,7 +194,6 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
         {content.sections.map((section) => (
           <section
             key={section.id}
-            data-section={section.id}
             className="destination-panel__section"
             aria-labelledby={`panel-section-${section.id}`}
           >

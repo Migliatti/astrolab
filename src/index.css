@@ -1,15 +1,16 @@
-/* Inter hospedada no projeto (OFL 1.1), sem depender da fonte do sistema. */
+/* B612 hospedada no projeto (OFL 1.1): desenhada para telas de cabine de avião,
+   legível em tamanho pequeno. */
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter-400.woff2') format('woff2');
+  font-family: 'B612';
+  src: url('/fonts/b612-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter-600.woff2') format('woff2');
-  font-weight: 500 700;
+  font-family: 'B612';
+  src: url('/fonts/b612-700.woff2') format('woff2');
+  font-weight: 600 700;
   font-display: swap;
 }
 
@@ -21,7 +22,7 @@
   --color-bg: #05070f;
   --color-text: #f2f6ff;
   --color-accent: #ffe2a6;
-  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'B612', system-ui, 'Segoe UI', Roboto, sans-serif;
   --sheet-card-height: 7.5rem;
 
   --hud-text: #f2f6ff;
@@ -347,6 +348,17 @@ button[data-primary]:hover {
   border-radius: 999px;
   font-size: 0.72rem;
   white-space: nowrap;
+  translate: 0 -75%; /* acima do astro, sem cobri-lo */
+  user-select: none;
+}
+
+/* Medida de um anel de distância, desenhada na cena (MapLines). */
+.grid-label {
+  padding: 0 0.3rem;
+  font-size: 0.68rem;
+  color: var(--hud-muted);
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--color-bg), 0 0 4px var(--color-bg);
   user-select: none;
 }
 
@@ -471,6 +483,47 @@ button[data-primary]:hover {
   font-size: 0.72rem;
 }
 
+/* ---------- Camadas do mapa ---------- */
+
+.scale-layers {
+  position: fixed;
+  z-index: 2;
+  top: calc(1rem + 44px + 0.5rem);
+  left: 1rem;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.scale-layers ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scale-layers button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  color: var(--hud-muted);
+  background: none;
+  text-align: left;
+}
+
+.scale-layers button[aria-current] {
+  color: var(--hud-accent);
+  background: var(--hud-fill);
+  font-weight: 600;
+}
+
+.scale-layers__size {
+  margin: 0.3rem 0.9rem 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-layers__size .hud-label {
+  display: block;
+}
+
 /* ---------- Cartão e painel do destino ---------- */
 
 /* Superfícies de destino: fixas sobre a cena, à direita. */
@@ -572,7 +625,7 @@ button[data-primary]:hover {
 .destination-panel__header h2 {
   margin: 0;
   font-size: 1.7rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1.15;
 }
 
@@ -647,7 +700,7 @@ button[data-primary]:hover {
 .onboarding h2 {
   margin: 0 0 0.75rem;
   font-size: 1.9rem;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   line-height: 1.15;
 }
 
@@ -686,7 +739,7 @@ button[data-primary]:hover {
 .settings-panel__header h2 {
   margin: 0;
   font-size: 1.4rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .settings-group {
@@ -772,6 +825,14 @@ button[data-primary]:hover {
   color: var(--hud-muted);
 }
 
+/* Janela baixa: a leitura cede lugar às camadas. O aviso de escala continua no
+   painel do destino. */
+@media (max-height: 700px) {
+  .scene-readout {
+    display: none;
+  }
+}
+
 /* ---------- Mobile: barra de controles no rodapé e cartão acima dela ---------- */
 
 @media (max-width: 700px) {
@@ -817,8 +878,39 @@ button[data-primary]:hover {
     backdrop-filter: none !important; /* vence a lente, em janela estreita */
   }
 
-  .travel-status {
+  /* As camadas viram uma faixa no topo, que rola para o lado. */
+  .scale-layers {
     top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    padding: 0.25rem;
+  }
+
+  .scale-layers ol {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .scale-layers button {
+    white-space: nowrap;
+  }
+
+  .scale-layers__size {
+    margin-block: 0.1rem 0.2rem;
+  }
+
+  .scale-layers__size .hud-label {
+    display: inline;
+  }
+
+  .hover-label {
+    top: 7rem;
+  }
+
+  .travel-status {
+    top: 7rem;
     z-index: 3;
   }
 

@@ -114,7 +114,7 @@ export function LuminousBody({ radius, art, color, moving, highlighted }) {
   const mesh = (
     // A estrela entra na fila dos transparentes, depois do halo: senão a borda
     // do halo aparece por cima do disco quando ela está longe do centro da tela.
-    <mesh raycast={NO_RAYCAST} renderOrder={isStar ? 1 : 0} rotation={type === 'galaxy' ? [-1.02, 0.2, 0] : [0, 0, 0]}>
+    <mesh raycast={NO_RAYCAST} renderOrder={isStar ? 1 : 0} rotation={type === 'galaxy' ? [-Math.PI / 2, 0, 0] : [0, 0, 0]}>
       {isStar ? <sphereGeometry args={[radius, 64, 48]} /> : <planeGeometry args={[size, size]} />}
       <shaderMaterial
         key={type}

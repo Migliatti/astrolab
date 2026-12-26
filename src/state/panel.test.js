@@ -11,21 +11,19 @@ import {
 describe('panel state', () => {
   it('starts as the facts card with every formula hidden', () => {
     expect(createPanelState()).toEqual({
-      mode: 'card', focusSectionId: null, revealedFormulaIds: [],
+      mode: 'card', revealedFormulaIds: [],
     })
   })
 
-  it('expands focusing the requested section', () => {
-    expect(expandPanel(createPanelState(), 'data')).toMatchObject({
-      mode: 'expanded', focusSectionId: 'data',
-    })
+  it('expands', () => {
+    expect(expandPanel(createPanelState())).toMatchObject({ mode: 'expanded' })
   })
 
   it('collapses back to the card without forgetting revealed formulas', () => {
-    const revealed = toggleFormula(expandPanel(createPanelState(), 'overview'), 'sun')
+    const revealed = toggleFormula(expandPanel(createPanelState()), 'sun')
     const collapsed = collapsePanel(revealed)
 
-    expect(collapsed).toMatchObject({ mode: 'card', focusSectionId: null })
+    expect(collapsed).toMatchObject({ mode: 'card' })
     expect(isFormulaRevealed(collapsed, 'sun')).toBe(true)
   })
 
@@ -41,7 +39,7 @@ describe('panel state', () => {
     const initial = createPanelState()
     const snapshot = structuredClone(initial)
 
-    collapsePanel(toggleFormula(expandPanel(initial, 'data'), 'sun'))
+    collapsePanel(toggleFormula(expandPanel(initial), 'sun'))
 
     expect(initial).toEqual(snapshot)
   })
