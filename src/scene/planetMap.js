@@ -173,6 +173,8 @@ void main() {
 }
 `
 
+const NO_DETAIL = { base: null, seed: 0, warp: 0, soften: 0, craters: 0, grain: 0 }
+
 function bake(gl, width, uniforms, colorSpace = THREE.NoColorSpace) {
   const target = new THREE.WebGLRenderTarget(width, width / 2, {
     depthBuffer: false,
@@ -182,15 +184,16 @@ function bake(gl, width, uniforms, colorSpace = THREE.NoColorSpace) {
     anisotropy: 8,
     colorSpace,
   })
-  const material = new THREE.ShaderMaterial({
+  // Um material só, nunca descartado: descartar faria a placa compilar o mesmo
+  // shader de novo a cada mapa.
+  const material = cached(gl, 'material', () => new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     blending: THREE.NoBlending,
     depthTest: false,
-    uniforms: Object.fromEntries(Object.entries({
-      base: null, seed: 0, warp: 0, soften: 0, craters: 0, grain: 0, ...uniforms,
-    }).map(([key, value]) => [key, { value }])),
-  })
+    uniforms: Object.fromEntries(Object.keys({ kind: 0, ...NO_DETAIL }).map((key) => [key, { value: null }])),
+  }))
+  for (const [key, value] of Object.entries({ ...NO_DETAIL, ...uniforms })) material.uniforms[key].value = value
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
   quad.frustumCulled = false
   const previous = gl.getRenderTarget()
@@ -198,7 +201,6 @@ function bake(gl, width, uniforms, colorSpace = THREE.NoColorSpace) {
   gl.render(quad, new THREE.Camera())
   gl.setRenderTarget(previous)
   quad.geometry.dispose()
-  material.dispose()
   uniforms.base?.dispose()
   return target.texture
 }

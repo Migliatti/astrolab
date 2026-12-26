@@ -13,10 +13,11 @@ export function SceneReadout({ destination }) {
           </div>
         ))}
       </dl>
-      <p className="scene-readout__notice" role="note">{readout.scaleNotice}</p>
-      {readout.appearanceNotice && (
-        <p className="scene-readout__notice" role="note">{readout.appearanceNotice}</p>
-      )}
+      <details className="scene-readout__notice">
+        <summary>Escala real, com partes ilustrativas. Saiba mais</summary>
+        <p>{readout.scaleNotice}</p>
+        {readout.appearanceNotice && <p>{readout.appearanceNotice}</p>}
+      </details>
     </aside>
   )
 }

@@ -24,13 +24,6 @@ describe('buildDestinationPanel', () => {
     })
   })
 
-  it('exposes a formula only when the destination has one', () => {
-    const physicsOf = (id) => buildDestinationPanel(byId(id)).sections[1]
-
-    expect(physicsOf('mercury').formula).toBeNull()
-    expect(physicsOf('sun').formula.expression).toBe('L = 4πR²σT⁴')
-  })
-
   it('labels curiosities in pt-BR, after the history text', () => {
     const section = buildDestinationPanel(byId('pluto')).sections[2]
 

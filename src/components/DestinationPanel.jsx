@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { isFormulaRevealed } from '../state/panel.js'
 import { buildDestinationPanel } from '../utils/destinationPanel.js'
 
 function FactList({ facts }) {
@@ -15,43 +14,12 @@ function FactList({ facts }) {
   )
 }
 
-function Formula({ formula, isRevealed, onToggle }) {
-  return (
-    <div className="formula">
-      <button type="button" className="formula__toggle" aria-expanded={isRevealed} onClick={onToggle}>
-        {isRevealed ? 'Ocultar fórmula' : 'Mostrar fórmula'}
-      </button>
-      {isRevealed && (
-        <div className="formula__content">
-          <p className="formula__expression">{formula.expression}</p>
-          <dl className="destination-panel__facts">
-            {formula.variables.map(({ symbol, meaning, value }) => (
-              <div key={symbol}>
-                <dt className="hud-label">{symbol}: {meaning}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="hud-prose">{formula.interpretation}</p>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function SectionBody({ section, isRevealed, onToggleFormula }) {
+function SectionBody({ section }) {
   switch (section.id) {
     case 'overview':
       return <p className="hud-prose">{section.overview}</p>
     case 'physics':
-      return (
-        <>
-          <p className="hud-prose">{section.explanation}</p>
-          {section.formula && (
-            <Formula formula={section.formula} isRevealed={isRevealed} onToggle={onToggleFormula} />
-          )}
-        </>
-      )
+      return <p className="hud-prose">{section.explanation}</p>
     case 'curiosities':
       return (
         <>
@@ -88,7 +56,7 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
   }
 }
 
-export function DestinationPanel({ destination, panel, onExpand, onCollapse, onToggleFormula }) {
+export function DestinationPanel({ destination, panel, onExpand, onCollapse }) {
   const bodyRef = useRef(null)
   const cardRef = useRef(null)
   const tabRef = useRef(null)
@@ -198,11 +166,7 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
             aria-labelledby={`panel-section-${section.id}`}
           >
             <h3 id={`panel-section-${section.id}`}>{section.title}</h3>
-            <SectionBody
-              section={section}
-              isRevealed={isFormulaRevealed(panel, destination.id)}
-              onToggleFormula={onToggleFormula}
-            />
+            <SectionBody section={section} />
           </section>
         ))}
       </div>

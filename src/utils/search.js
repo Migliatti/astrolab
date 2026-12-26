@@ -57,8 +57,3 @@ export function searchDestinations(destinations, query) {
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map((result) => result.destination)
 }
-
-/** Destinations suggested before the visitor types, in catalogue order. */
-export function getSuggestedDestinations(destinations) {
-  return destinations.filter((destination) => destination.featured === true)
-}

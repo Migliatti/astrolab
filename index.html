@@ -6,9 +6,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Explore a Via Láctea em 3D, a partir da Terra." />
     <title>Astrolab</title>
+    <style>
+      html { background: #05070f; }
+      #loading {
+        position: fixed; z-index: 20; inset: 0;
+        display: grid; place-content: center; justify-items: center; gap: 1.5rem;
+        padding: 2rem; color: #f2f6ff; background: #05070f;
+        font: 1rem/1.5 system-ui, sans-serif; text-align: center;
+      }
+      #loading p { margin: 0; }
+      .loading-orbit {
+        width: 5rem; height: 5rem; border: 1px solid rgb(214 229 255 / 30%); border-radius: 50%;
+        animation: loading-orbit 2.4s linear infinite;
+      }
+      .loading-orbit::before {
+        content: ''; display: block; width: 0.8rem; height: 0.8rem; margin: -0.4rem auto 0;
+        background: #ffe2a6; border-radius: 50%;
+      }
+      @keyframes loading-orbit { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .loading-orbit { animation: none; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="loading">
+      <div class="loading-orbit" aria-hidden="true"></div>
+      <p role="status">Preparando o espaço…</p>
+      <noscript>O Astrolab precisa de JavaScript para funcionar.</noscript>
+    </div>
+    <script>
+      // Se o mapa não abrir (sem WebGL, por exemplo), a espera não fica eterna.
+      for (const type of ['error', 'unhandledrejection']) {
+        addEventListener(type, () => {
+          const status = document.querySelector('#loading p')
+          if (status) status.textContent = 'Não deu para abrir o mapa 3D. Recarregue a página ou tente outro navegador.'
+        }, true)
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

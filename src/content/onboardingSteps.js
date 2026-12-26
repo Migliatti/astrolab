@@ -29,7 +29,7 @@ export function getOnboardingSteps(platform) {
       title: 'Descubra destinos',
       paragraphs: [
         'Abra Navegação, no canto superior esquerdo, e busque qualquer destino pelo nome — vale até “buraco negro”.',
-        'Os dados do destino selecionado ficam sempre à vista; ao chegar, o painel completo se abre para você conhecer, entender a física e ver as fontes.',
+        'Toque no nome do destino, embaixo, para ler sobre ele e ver as fontes.',
       ],
     },
   ]

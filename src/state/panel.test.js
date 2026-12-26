@@ -1,46 +1,24 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  collapsePanel,
-  createPanelState,
-  expandPanel,
-  isFormulaRevealed,
-  toggleFormula,
-} from './panel.js'
+import { collapsePanel, createPanelState, expandPanel } from './panel.js'
 
 describe('panel state', () => {
-  it('starts as the facts card with every formula hidden', () => {
-    expect(createPanelState()).toEqual({
-      mode: 'card', revealedFormulaIds: [],
-    })
+  it('starts as the facts card', () => {
+    expect(createPanelState()).toEqual({ mode: 'card' })
   })
 
-  it('expands', () => {
-    expect(expandPanel(createPanelState())).toMatchObject({ mode: 'expanded' })
-  })
+  it('expands and collapses back to the card', () => {
+    const expanded = expandPanel(createPanelState())
 
-  it('collapses back to the card without forgetting revealed formulas', () => {
-    const revealed = toggleFormula(expandPanel(createPanelState()), 'sun')
-    const collapsed = collapsePanel(revealed)
-
-    expect(collapsed).toMatchObject({ mode: 'card' })
-    expect(isFormulaRevealed(collapsed, 'sun')).toBe(true)
-  })
-
-  it('toggles a formula per destination', () => {
-    const shown = toggleFormula(createPanelState(), 'sun')
-
-    expect(isFormulaRevealed(shown, 'sun')).toBe(true)
-    expect(isFormulaRevealed(shown, 'earth')).toBe(false)
-    expect(isFormulaRevealed(toggleFormula(shown, 'sun'), 'sun')).toBe(false)
+    expect(expanded).toEqual({ mode: 'expanded' })
+    expect(collapsePanel(expanded)).toEqual({ mode: 'card' })
   })
 
   it('never mutates the previous state', () => {
     const initial = createPanelState()
-    const snapshot = structuredClone(initial)
 
-    collapsePanel(toggleFormula(expandPanel(initial), 'sun'))
+    collapsePanel(expandPanel(initial))
 
-    expect(initial).toEqual(snapshot)
+    expect(initial).toEqual({ mode: 'card' })
   })
 })

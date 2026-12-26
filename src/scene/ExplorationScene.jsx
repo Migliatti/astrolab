@@ -72,7 +72,11 @@ export function ExplorationScene({
       {showLayers && (
         <ScaleLayers layers={SCALE_LAYERS} scale={scale} disabled={isTravelling} onSelectLayer={handleSelectLayer} />
       )}
-      <HoverLabel destination={hoveredDestination} isSelected={hoveredId === selectedId} />
+      <HoverLabel
+        destination={hoveredDestination}
+        isSelected={hoveredId === selectedId}
+        isCurrentLocation={hoveredId === currentLocationId}
+      />
     </main>
   )
 }

@@ -65,33 +65,6 @@ function validateDestination(destination) {
     errors.push('physics.explanation must be a non-empty string')
   }
 
-  const formula = destination.physics?.formula
-  if (formula !== undefined) {
-    if (!isNonEmptyString(formula?.expression)) {
-      errors.push('physics.formula.expression must be a non-empty string')
-    }
-
-    const variables = Array.isArray(formula?.variables) ? formula.variables : []
-    if (variables.length === 0) {
-      errors.push('physics.formula.variables must have at least one item')
-    }
-    variables.forEach((variable, index) => {
-      if (
-        !isNonEmptyString(variable?.symbol) ||
-        !isNonEmptyString(variable?.meaning) ||
-        !isNonEmptyString(variable?.value)
-      ) {
-        errors.push(
-          `physics.formula.variables[${index}] must have a non-empty symbol, meaning and value`,
-        )
-      }
-    })
-
-    if (!isNonEmptyString(formula?.interpretation)) {
-      errors.push('physics.formula.interpretation must be a non-empty string')
-    }
-  }
-
   errors.push(...validateCuriosities(destination.curiosities))
 
   if (

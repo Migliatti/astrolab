@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getSuggestedDestinations, searchDestinations } from './search.js'
+import { searchDestinations } from './search.js'
 
 const sagittariusA = {
   id: 'sagittarius-a-star',
@@ -113,19 +113,5 @@ describe('searchDestinations', () => {
     searchDestinations(catalogue, 'sol')
 
     expect(ids(catalogue)).toEqual(['earth', 'sun'])
-  })
-})
-
-describe('getSuggestedDestinations', () => {
-  it('keeps featured suggestions separate from an empty search result', () => {
-    expect(searchDestinations([sun, earth], '')).toEqual([])
-    expect(ids(getSuggestedDestinations([sun, earth]))).toEqual(['sun'])
-  })
-
-  it('returns featured destinations in catalogue order', () => {
-    expect(ids(getSuggestedDestinations([sun, earth, sagittariusA]))).toEqual([
-      'sun',
-      'sagittarius-a-star',
-    ])
   })
 })

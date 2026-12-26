@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { DestinationPanel } from './components/DestinationPanel.jsx'
+import { Investigation } from './components/Investigation.jsx'
 import { NavSidebar } from './components/NavSidebar.jsx'
 import { Onboarding } from './components/Onboarding.jsx'
 import { SceneReadout } from './components/SceneReadout.jsx'
 import { SettingsPanel } from './components/SettingsPanel.jsx'
 import { TravelOverlay } from './components/TravelOverlay.jsx'
+import { LOST_PROBE_CASE } from './content/caseFile.js'
 import { destinations } from './content/destinations.js'
 import { getOnboardingSteps } from './content/onboardingSteps.js'
 import { ExplorationScene } from './scene/ExplorationScene.jsx'
+import {
+  createInvestigation,
+  dismissInvite,
+  nextMystery,
+  revealHint,
+  startInvestigation,
+  submitAnswer,
+} from './state/investigation.js'
 import {
   createOnboardingState,
   isOnboardingOpen,
@@ -16,7 +26,7 @@ import {
   reopenOnboarding,
   skipOnboarding,
 } from './state/onboarding.js'
-import { collapsePanel, createPanelState, expandPanel, toggleFormula } from './state/panel.js'
+import { collapsePanel, createPanelState, expandPanel } from './state/panel.js'
 import { readPlatform, showsSceneReadout } from './state/platform.js'
 import { installLiquidGlass } from './utils/liquidGlass.js'
 import { usePreferences } from './state/PreferencesProvider.jsx'
@@ -31,6 +41,7 @@ function App() {
   const [panel, setPanel] = useState(createPanelState)
   const [platform] = useState(() => readPlatform(globalThis))
   const [onboardingSteps] = useState(() => getOnboardingSteps(platform))
+  const [investigation, setInvestigation] = useState(createInvestigation)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isNavOpen, setIsNavOpen] = useState(false)
   const [onboarding, setOnboarding] = useState(
@@ -89,6 +100,24 @@ function App() {
     setCurrentLocationId((current) => locationAfterTravelStart(current, nextTravel))
   }
 
+  function handleInvestigate() {
+    setIsNavOpen(false)
+    setInvestigation(startInvestigation())
+  }
+
+  // Acertar leva até o lugar: a cena mostra a resposta antes de o texto contar.
+  function handleAnswer() {
+    const next = submitAnswer(investigation, LOST_PROBE_CASE, selectedId)
+    setInvestigation(next)
+    if (next.phase === 'revealed' && selectedId !== currentLocationId) handleTravelTo(selectedId)
+  }
+
+  function handleNextMystery() {
+    const next = nextMystery(investigation, LOST_PROBE_CASE)
+    setInvestigation(next)
+    if (next.phase === 'finished') handleTravelTo('milky-way')
+  }
+
   function updateOnboarding(nextState) {
     setOnboarding(nextState)
     if (!isOnboardingOpen(nextState)) setPreference('hasSeenOnboarding', true)
@@ -112,6 +141,7 @@ function App() {
           onSelectDestination={setSelectedId}
           onConfirmTravel={handleTravelTo}
           onReturnToEarth={handleReturnToEarth}
+          onInvestigate={investigation.phase === 'searching' ? null : handleInvestigate}
         />
         <button
           type="button"
@@ -138,12 +168,24 @@ function App() {
         reducedMotion={reducedMotion}
       />
       {showsSceneReadout(platform) && !isNavOpen && <SceneReadout destination={selectedDestination} />}
+      {!isOnboardingOpen(onboarding) && panel.mode === 'card' && travel?.status !== 'travelling' && (
+        <Investigation
+          state={investigation}
+          caseFile={LOST_PROBE_CASE}
+          selected={selectedDestination}
+          onStart={handleInvestigate}
+          onDismiss={() => setInvestigation(dismissInvite)}
+          onAnswer={handleAnswer}
+          onHint={() => setInvestigation((current) => revealHint(current, LOST_PROBE_CASE))}
+          onNext={handleNextMystery}
+          onOpenPanel={() => setPanel(expandPanel)}
+        />
+      )}
       <DestinationPanel
         destination={selectedDestination}
         panel={panel}
         onExpand={() => setPanel(expandPanel)}
         onCollapse={() => setPanel(collapsePanel)}
-        onToggleFormula={() => setPanel((current) => toggleFormula(current, selectedDestination.id))}
       />
       <TravelOverlay destination={selectedDestination} travel={travel} onSkip={handleSkipTravel} />
       <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

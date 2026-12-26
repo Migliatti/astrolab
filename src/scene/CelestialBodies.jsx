@@ -10,7 +10,7 @@ import { BlackHole } from './BlackHole.jsx'
 import { BodyLabel } from './BodyLabel.jsx'
 import { BodyRing } from './BodyRing.jsx'
 import { BodySurface } from './BodySurface.jsx'
-import { hasBodySurface } from './bodySurfaces.js'
+import { hasBodySurface, SURFACE_IDS } from './bodySurfaces.js'
 import { CategoryEffects } from './CategoryEffects.jsx'
 import { Halo } from './Halo.jsx'
 import { getLightDirection } from './lighting.js'
@@ -21,6 +21,11 @@ import { placeBody } from './scaleView.js'
 const UP = new THREE.Vector3(0, 1, 0)
 
 const NO_RAYCAST = () => null
+
+// Assar a textura de um corpo trava a tela por um instante. A Terra vem
+// primeiro; as outras, uma de cada vez, com a cena já à vista.
+const SURFACE_ORDER = ['earth', ...SURFACE_IDS.filter((id) => id !== 'earth')]
+const FRAMES_BETWEEN_SURFACES = 12
 
 function SpinningGroup({ spin, children }) {
   const ref = useRef(null)
@@ -42,6 +47,7 @@ function CelestialBody({
   currentLocationId,
   hoveredId,
   showSceneLabels,
+  isSurfaceReady,
   reducedMotion,
   onHoverChange,
   onSelectDestination,
@@ -110,7 +116,7 @@ function CelestialBody({
     return (
       <group ref={groupRef} visible={isShown} quaternion={tilt}>
         <SpinningGroup spin={appearance.spin}>
-          {hasSurface && (
+          {hasSurface && (isSurfaceReady || isHighlighted) && (
             <BodySurface id={id} radius={radius} light={light} highlighted={isHighlighted} moving={!reducedMotion} />
           )}
           {appearance.art?.type === 'star' && <LuminousBody {...luminous} />}
@@ -142,8 +148,25 @@ function CelestialBody({
 }
 
 export function CelestialBodies({ destinations, ...props }) {
+  const [readyCount, setReadyCount] = useState(1)
+  const framesRef = useRef(0)
+  useFrame(() => {
+    framesRef.current += 1
+    if (readyCount < SURFACE_ORDER.length && framesRef.current % FRAMES_BETWEEN_SURFACES === 0) {
+      setReadyCount(readyCount + 1)
+    }
+  })
+
   return destinations.map((destination) => {
     const parent = destinations.find(({ id }) => id === destination.parentId)
-    return <CelestialBody key={destination.id} destination={destination} parent={parent} {...props} />
+    return (
+      <CelestialBody
+        key={destination.id}
+        destination={destination}
+        parent={parent}
+        isSurfaceReady={SURFACE_ORDER.indexOf(destination.id) < readyCount}
+        {...props}
+      />
+    )
   })
 }
