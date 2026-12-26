@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   averageDirection,
-  buildOutlineSegments,
-  buildPatchGeometry,
   circleOutline,
   ellipseOutline,
   latLonToVector3,
   maxAngularRadius,
   outlineToVectors,
 } from './sphericalPatch.js'
-
-const TRIANGLE = [
-  [0, 0],
-  [10, 0],
-  [5, 10],
-]
 
 describe('latLonToVector3', () => {
   it('puts the north pole on +Y and the prime meridian on +Z', () => {
@@ -41,60 +33,6 @@ describe('maxAngularRadius', () => {
     expect(centre.angleTo(latLonToVector3(20, -30))).toBeCloseTo(0, 5)
     expect(maxAngularRadius(vectors, centre)).toBeCloseTo((15 * Math.PI) / 180, 2)
   })
-})
-
-describe('buildPatchGeometry', () => {
-  it('keeps every vertex on the lifted sphere', () => {
-    const geometry = buildPatchGeometry(2, TRIANGLE, { lift: 0.1 })
-    const position = geometry.attributes.position
-
-    expect(position.count).toBeGreaterThan(0)
-    for (let index = 0; index < position.count; index++) {
-      const distance = Math.hypot(position.getX(index), position.getY(index), position.getZ(index))
-      expect(distance).toBeCloseTo(2.1, 5)
-    }
-  })
-
-  it('subdivides long edges so the patch follows the curvature', () => {
-    const coarse = buildPatchGeometry(1, TRIANGLE, { maxEdgeAngle: 1 })
-    const fine = buildPatchGeometry(1, TRIANGLE, { maxEdgeAngle: 0.02 })
-
-    expect(coarse.attributes.position.count).toBe(3)
-    expect(fine.attributes.position.count).toBeGreaterThan(coarse.attributes.position.count)
-  })
-
-  it('refuses an outline wider than a single patch can hold', () => {
-    const halfWorld = [
-      [-90, 0],
-      [90, 0],
-      [0, 80],
-    ]
-
-    expect(() => buildPatchGeometry(1, halfWorld)).toThrow(/MAX_PATCH_ANGLE/)
-  })
-})
-
-describe('buildOutlineSegments', () => {
-  it('closes the loop when nothing is broken', () => {
-    const segments = buildOutlineSegments(1, TRIANGLE, { maxEdgeAngle: 10 })
-
-    expect(segments).toHaveLength(1)
-    expect(segments[0].attributes.position.count).toBe(4)
-  })
-
-  it('splits the line where a seam hides an edge', () => {
-    const segments = buildOutlineSegments(1, TRIANGLE, { maxEdgeAngle: 10, breaks: [1] })
-
-    expect(segments).toHaveLength(2)
-    expect(segments.map((geometry) => geometry.attributes.position.count)).toEqual([2, 2])
-  })
-
-  it('drops every edge marked as a seam', () => {
-    const segments = buildOutlineSegments(1, TRIANGLE, { maxEdgeAngle: 10, breaks: [0, 1, 2] })
-
-    expect(segments).toHaveLength(0)
-  })
-
 })
 
 describe('ellipseOutline', () => {

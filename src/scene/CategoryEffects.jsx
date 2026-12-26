@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
+import { HALO_TEXTURE } from './Halo.jsx'
 import { buildParticleField } from './particleField.js'
 
 const NO_RAYCAST = () => null
@@ -48,6 +49,7 @@ export function CategoryEffects({ id, radius, particles }) {
     <group ref={groupRef}>
       <points geometry={geometry} raycast={NO_RAYCAST}>
         <pointsMaterial
+          map={HALO_TEXTURE}
           color={particles.color}
           size={radius * 0.06}
           sizeAttenuation

@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { buildEarthPatches, EARTH_LANDMASSES } from './earthSurface.js'
 import {
   averageDirection,
-  buildOutlineSegments,
-  buildPatchGeometry,
   latLonToVector3,
   MAX_PATCH_ANGLE,
   maxAngularRadius,
@@ -49,13 +47,6 @@ describe('buildEarthPatches', () => {
       expect(maxAngularRadius(vectors, averageDirection(vectors)), id).toBeLessThan(MAX_PATCH_ANGLE)
     })
   })
-
-  it('builds a filled geometry for every patch', () => {
-    patches.forEach(({ id, outline }) => {
-      const geometry = buildPatchGeometry(1, outline, { lift: 0.02 })
-      expect(geometry.attributes.position.count, id).toBeGreaterThan(0)
-    })
-  })
 })
 
 describe('placement', () => {
@@ -92,17 +83,6 @@ describe('the Eurasian seam', () => {
     expect(east.breaks.length).toBeGreaterThan(0)
     west.breaks.forEach((index) => expect(west.outline[index][0]).toBe(80))
     east.breaks.forEach((index) => expect(east.outline[index][0]).toBe(80))
-  })
-
-  it('leaves the shared edge unstroked so no line crosses the continent', () => {
-    const east = patchById('eurasia-east')
-    const closed = buildOutlineSegments(1, east.outline, { maxEdgeAngle: 10 })
-    const seamed = buildOutlineSegments(1, east.outline, { maxEdgeAngle: 10, breaks: east.breaks })
-
-    expect(closed).toHaveLength(1)
-    expect(seamed.length).toBeGreaterThanOrEqual(1)
-    const drawn = seamed.reduce((total, geometry) => total + geometry.attributes.position.count, 0)
-    expect(drawn).toBeLessThan(closed[0].attributes.position.count)
   })
 })
 

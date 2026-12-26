@@ -1,5 +1,7 @@
 # Inventário do HUD (antes e depois), 29/11/2026
 
+> Registro histórico: o estilo de terminal descrito aqui foi substituído pelo vidro líquido em 26/12/2026.
+
 Objetivo: o estilo de terminal âmbar (variação A) em toda a interface sobre a cena 3D. Cada componente usa tokens e classes centrais (`--hud-*`, `.hud-surface`, `.hud-button`, `.hud-label`, `.hud-prose`, `.hud-input`, `.hud-backdrop`). Capturas em `hud-total/` (`<componente>-desktop.png` e `<componente>-celular.png`, 1440×900 e 390×844).
 
 Convenção de "antes": a interface na rodada 3 (commit 42d60ba), com fontes e cores que ainda não usavam os tokens centrais (azul de botão `#12264d`, bordas `#7183a9`, vidro `--glass-*` e Inter em painéis).

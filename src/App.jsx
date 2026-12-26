@@ -17,7 +17,8 @@ import {
   skipOnboarding,
 } from './state/onboarding.js'
 import { collapsePanel, createPanelState, expandPanel, toggleFormula } from './state/panel.js'
-import { isReadoutHiddenDuringTravel, readoutStartsCollapsed, readPlatform } from './state/platform.js'
+import { readPlatform, showsSceneReadout } from './state/platform.js'
+import { installLiquidGlass } from './utils/liquidGlass.js'
 import { usePreferences } from './state/PreferencesProvider.jsx'
 import { topEscapeLayer } from './state/overlays.js'
 import { completeTravel, locationAfterTravelStart, returnToEarth, startTravel } from './state/travel.js'
@@ -59,6 +60,8 @@ function App() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onboarding, isSettingsOpen, isNavOpen, panel.mode])
+
+  useEffect(() => installLiquidGlass(document), [])
 
   function handleTravelTo(destinationId) {
     setSelectedId(destinationId)
@@ -132,9 +135,7 @@ function App() {
         labels={preferences.labels}
         reducedMotion={reducedMotion}
       />
-      {!isReadoutHiddenDuringTravel(platform, travel?.status === 'travelling') && (
-        <SceneReadout destination={selectedDestination} startsCollapsed={readoutStartsCollapsed(platform)} />
-      )}
+      {showsSceneReadout(platform) && !isNavOpen && <SceneReadout destination={selectedDestination} />}
       <DestinationPanel
         destination={selectedDestination}
         panel={panel}

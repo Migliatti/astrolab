@@ -12,6 +12,8 @@ import { BodySurface } from './BodySurface.jsx'
 import { hasBodySurface } from './bodySurfaces.js'
 import { CategoryEffects } from './CategoryEffects.jsx'
 import { Halo } from './Halo.jsx'
+import { getLightDirection } from './lighting.js'
+import { LuminousBody } from './LuminousBody.jsx'
 
 function SpinningGroup({ spin, children }) {
   const ref = useRef(null)
@@ -46,7 +48,11 @@ function CelestialBody({
     const isCurrentLocation = id === currentLocationId
     const hasSurface = hasBodySurface(id)
     const isBlackHole = category === 'black-hole'
-    const usesOwnArt = hasSurface || isBlackHole
+    const isHighlighted = isSelected || isHovered
+    const light = useMemo(() => getLightDirection(position), [position])
+    const luminous = {
+      radius, art: appearance.art, color: appearance.color, moving: !reducedMotion, highlighted: isHighlighted,
+    }
 
     function handlePointerOver(event) {
       event.stopPropagation()
@@ -73,30 +79,23 @@ function CelestialBody({
     return (
       <group position={position} scale={isSelected ? 1.25 : 1}>
         <SpinningGroup spin={appearance.spin}>
-          {hasSurface && <BodySurface id={id} radius={radius} highlighted={isSelected || isHovered} />}
-
-          {/* Um corpo com superfície própria guarda uma esfera invisível para os
-              eventos de ponteiro, para que a decoração nunca responda ao
-              raycaster. */}
-          <mesh onPointerOver={handlePointerOver} onPointerOut={handlePointerOut} onClick={handleClick}>
-            <sphereGeometry args={[usesOwnArt ? radius * 1.05 : radius, 20, 14]} />
-            {usesOwnArt ? (
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            ) : (
-              <meshStandardMaterial
-                color={appearance.color}
-                emissive={appearance.emissive}
-                transparent={appearance.transparent}
-                opacity={appearance.opacity}
-                emissiveIntensity={isSelected || isHovered ? 1.7 : 1}
-              />
-            )}
-          </mesh>
+          {hasSurface && (
+            <BodySurface id={id} radius={radius} light={light} highlighted={isHighlighted} moving={!reducedMotion} />
+          )}
+          {appearance.art?.type === 'star' && <LuminousBody {...luminous} />}
         </SpinningGroup>
+        {appearance.art && appearance.art.type !== 'star' && <LuminousBody {...luminous} />}
 
-        {isBlackHole && <BlackHole radius={radius} appearance={appearance} />}
+        {/* A decoração nunca responde ao raycaster: quem recebe o ponteiro é
+            esta esfera invisível, um pouco maior que o corpo. */}
+        <mesh onPointerOver={handlePointerOver} onPointerOut={handlePointerOut} onClick={handleClick}>
+          <sphereGeometry args={[radius * 1.05, 20, 14]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+
+        {isBlackHole && <BlackHole radius={radius} moving={!reducedMotion} />}
         <Halo radius={radius} halo={appearance.halo} />
-        <BodyRing radius={radius} ring={appearance.ring} />
+        <BodyRing radius={radius} ring={appearance.ring} light={light} />
         <CategoryEffects id={id} radius={radius} particles={appearance.particles} />
 
         {showSceneLabels && <BodyLabel name={name} radius={radius} />}

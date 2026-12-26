@@ -27,7 +27,7 @@ function Formula({ formula, isRevealed, onToggle }) {
           <dl className="destination-panel__facts">
             {formula.variables.map(({ symbol, meaning, value }) => (
               <div key={symbol}>
-                <dt className="hud-label">{symbol} — {meaning}</dt>
+                <dt className="hud-label">{symbol}: {meaning}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
@@ -73,7 +73,7 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
           <ul className="destination-panel__sources">
             {section.sources.map(({ title, publisher, url }) => (
               <li key={url}>
-                <a href={url} target="_blank" rel="noreferrer">{title}</a> — {publisher}
+                <a href={url} target="_blank" rel="noreferrer">{title}</a> <span className="hud-label">{publisher}</span>
               </li>
             ))}
           </ul>
@@ -181,10 +181,10 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
   }
 
   return (
-    <aside className="destination-surface destination-panel hud-surface" aria-label={`Painel de ${content.header.name}`}>
+    <aside className="destination-surface destination-panel hud-surface hud-surface--solid" aria-label={`Painel de ${content.header.name}`}>
       <header className="destination-panel__header">
         <div>
-          <p className="destination-panel__meta hud-label">{content.header.type} · {content.header.region}</p>
+          <p className="destination-panel__meta hud-label">{content.header.type}, {content.header.region}</p>
           <h2 ref={headingRef} tabIndex={-1}>{content.header.name}</h2>
         </div>
         <button type="button" className="destination-panel__close" onClick={onCollapse}>

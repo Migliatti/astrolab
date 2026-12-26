@@ -1,5 +1,7 @@
 # Astrolab: rodada 2 (HUD novo, celular, semântica e boas práticas), 29/11/2026
 
+> Registro histórico: o estilo de terminal descrito aqui foi substituído pelo vidro líquido em 26/12/2026.
+
 Esta rodada corrige o HUD da rodada 1. A correção do Gabriel mandou um HUD novo, com estética de terminal, e não a volta ao visual antigo. O conteúdo científico e os textos não mudaram.
 
 ## HUD total: terminal âmbar em toda a interface (29/11/2026)

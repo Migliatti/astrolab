@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('./index.css', import.meta.url), 'utf8')
@@ -42,59 +42,23 @@ function token(name) {
   return m[1].slice(1).match(/../g).map((h) => Number.parseInt(h, 16))
 }
 
-const BG = [5, 7, 15]
-
-// Fundo efetivo do HUD: o token --hud-bg (rgb com alfa) composto sobre a cena.
-function hudBackdrop(scene) {
-  const m = code.match(/--hud-bg:\s*rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/)
-  expect(m, '--hud-bg').not.toBeNull()
-  const [r, g, b, a] = m.slice(1).map(Number)
-  const alpha = a / 100
-  return [r, g, b].map((c, i) => c * alpha + scene[i] * (1 - alpha))
-}
-
-describe('contraste sobre o fundo real do HUD (overlay de 80% sobre a cena)', () => {
-  // Cena escura do canvas (#03050c) e cena branca, o pior caso (estrelas e halos).
-  const DARK_SCENE = [3, 5, 12]
-  const WHITE_SCENE = [255, 255, 255]
-
-  it('texto e destaque passam 4.5 sobre a cena escura', () => {
-    const backdrop = hudBackdrop(DARK_SCENE)
-    expect(ratio(token('--hud-text'), backdrop)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(token('--color-accent'), backdrop)).toBeGreaterThanOrEqual(4.5)
+describe('vidro líquido', () => {
+  it('o desfoque escurece a cena, e sem suporte a ele o fundo vira quase opaco', () => {
+    expect(code).toMatch(/--hud-blur:\s*blur\(\d+px\)[^;]*brightness\(\d+%\)/)
+    expect(code).toMatch(/@supports not[^{]*backdrop-filter[^{]*\{\s*:root\s*\{[^}]*--hud-bg:\s*rgb\([\d ]+\/ 9\d%\)/)
   })
 
-  it('também sobre cena branca o texto e o destaque passam 4.5', () => {
-    const backdrop = hudBackdrop(WHITE_SCENE)
-    expect(ratio(token('--hud-text'), backdrop)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(token('--color-accent'), backdrop)).toBeGreaterThanOrEqual(4.5)
-  })
-})
-
-describe('HUD em estética de terminal (correção de 29/11/2026)', () => {
-  it('texto, texto secundário e destaque têm contraste >= 4.5 no fundo da cena', () => {
-    for (const name of ['--hud-text', '--hud-muted']) {
-      expect(ratio(token(name), BG), name).toBeGreaterThanOrEqual(4.5)
-    }
-    expect(ratio(token('--color-accent'), BG)).toBeGreaterThanOrEqual(4.5)
+  it('alto contraste desliga o vidro', () => {
+    expect(HIGH).toMatch(/--hud-blur:\s*none/)
+    expect(HIGH).toMatch(/--hud-glint:\s*transparent/)
   })
 
-  it('leitura de dados usa a mono hospedada e colunas com algarismos tabulares', () => {
-    expect(declarations('.scene-readout').font).toMatch(/var\(--font-hud\)/)
-    expect(declarations('.scene-readout__entries').display).toBe('grid')
+  it('reduzir movimento desliga animações e transições', () => {
+    expect(code).toMatch(/:root\[data-reduced-motion='on'\] \*[^{]*\{[^}]*animation:\s*none !important[^}]*transition:\s*none !important/)
+  })
+
+  it('os valores da leitura usam algarismos tabulares', () => {
     expect(declarations('.scene-readout__entries dd')['font-variant-numeric']).toBe('tabular-nums')
-  })
-
-  it('o cursor de terminal pisca e para com reduzir movimento', () => {
-    expect(declarations('.scene-readout::after').animation).toMatch(/hud-cursor-blink/)
-    expect(code).toMatch(/:root\[data-reduced-motion='on'\] \.scene-readout::after\s*\{\s*animation:\s*none/)
-  })
-
-  it('a JetBrains Mono está hospedada em public/fonts, com a licença OFL', () => {
-    expect(css).toMatch(/font-family:\s*'JetBrains Mono'[^}]*\/fonts\/jetbrains-mono-400\.woff2/)
-    expect(css).toMatch(/--font-hud:\s*'JetBrains Mono'/)
-    expect(existsSync(new URL('../public/fonts/jetbrains-mono-400.woff2', import.meta.url))).toBe(true)
-    expect(existsSync(new URL('../public/fonts/LICENSE-JetBrainsMono.txt', import.meta.url))).toBe(true)
   })
 })
 
@@ -105,7 +69,7 @@ describe('estilo global (skill visual-sites-lazarus)', () => {
     expect(css).toMatch(/scrollbar-color:/)
   })
 
-  it('o resto da interface segue na Inter hospedada no projeto', () => {
+  it('a interface usa a Inter hospedada no projeto', () => {
     expect(css).toMatch(/@font-face[^}]*Inter[^}]*\/fonts\/inter-400\.woff2/)
   })
 })
@@ -158,10 +122,16 @@ function rgbToken(body, name) {
   return m.slice(1).map(Number)
 }
 
-// Fundo efetivo: o overlay (rgb com alfa) composto sobre a cena.
+// Fundo efetivo: a cor (rgb com alfa) composta sobre o que está atrás.
 function over([r, g, b, a], scene) {
   const alpha = a / 100
   return [r, g, b].map((c, i) => c * alpha + scene[i] * (1 - alpha))
+}
+
+// O vidro escurece a cena (brightness do --hud-blur) antes de a cor entrar.
+function throughGlass(scene) {
+  const dim = Number(ROOT.match(/brightness\((\d+)%\)/)[1]) / 100
+  return scene.map((channel) => channel * dim)
 }
 
 const DARK = [3, 5, 12]
@@ -170,23 +140,31 @@ const ROOT = ruleBody(':root')
 const HIGH = ruleBody(":root[data-contrast='high']")
 
 describe('contraste dos tokens do HUD sobre o fundo real (overlay sobre cena escura e branca)', () => {
-  const pairs = [
-    ['superfície --hud-bg', '--hud-bg', ['--hud-text', '--hud-muted', '--hud-accent', '--hud-link']],
-    ['botão --hud-bg-solid', '--hud-bg-solid', ['--hud-text', '--hud-accent']],
-    ['hover --hud-bg-hover', '--hud-bg-hover', ['--hud-text', '--hud-accent']],
-  ]
-  for (const [label, bgName, textNames] of pairs) {
-    it(`${label}: texto e destaque passam 4.5 sobre cena escura e branca`, () => {
-      const bgToken = rgbToken(ROOT, bgName)
+  const names = ['--hud-text', '--hud-muted', '--color-accent', '--hud-link']
+
+  for (const surface of ['--hud-bg', '--hud-bg-solid']) {
+    it(`${surface}: todo texto passa 4.5 sobre cena escura e branca`, () => {
       for (const scene of [DARK, WHITE]) {
-        const backdrop = over(bgToken, scene)
-        for (const name of textNames) {
-          const color = name === '--hud-link' ? hexRgb('9fd0ff') : name === '--hud-accent' ? token('--color-accent') : token(name)
-          expect(ratio(color, backdrop), `${name} sobre ${bgName}`).toBeGreaterThanOrEqual(4.5)
+        const backdrop = over(rgbToken(ROOT, surface), throughGlass(scene))
+        for (const name of names) {
+          expect(ratio(token(name), backdrop), `${name} sobre ${surface}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    })
+
+    it(`botões sobre ${surface}: texto passa 4.5, também com o ponteiro em cima`, () => {
+      for (const scene of [DARK, WHITE]) {
+        const glass = over(rgbToken(ROOT, surface), throughGlass(scene))
+        for (const fill of ['--hud-fill', '--hud-fill-hover']) {
+          expect(ratio(token('--hud-text'), over(rgbToken(ROOT, fill), glass)), fill).toBeGreaterThanOrEqual(4.5)
         }
       }
     })
   }
+
+  it('botão principal: texto escuro passa 4.5 sobre o vidro claro', () => {
+    expect(ratio(token('--color-bg'), over(rgbToken(ROOT, '--hud-primary'), DARK))).toBeGreaterThanOrEqual(4.5)
+  })
 
   it('alto contraste: texto e notas passam 4.5 sobre o fundo (97%), na cena escura e na branca', () => {
     const bgToken = rgbToken(HIGH, '--hud-bg')
@@ -212,23 +190,16 @@ describe('componentes usam só as classes centrais (sem estilo de superfície du
     }
   })
 
-  it('a classe central define fonte, fundo e moldura do HUD', () => {
+  it('a classe central define fundo e moldura do HUD', () => {
     const d = declarations('.hud-surface')
-    expect(d['font-family']).toMatch(/var\(--font-hud\)/)
     expect(d.background).toMatch(/var\(--hud-bg\)/)
     expect(d.border).toMatch(/var\(--hud-frame\)/)
   })
 
   it('botões usam o mesmo estilo central, com alvo de 44 px', () => {
     const d = declarations('button')
-    expect(d['font-family']).toMatch(/var\(--font-hud\)/)
-    expect(d.background).toMatch(/var\(--hud-bg-solid\)/)
+    expect(d.background).toMatch(/var\(--hud-fill\)/)
     expect(toPx(d['min-height'])).toBeGreaterThanOrEqual(44)
-  })
-
-  it('a Inter fica só em texto corrido longo (.hud-prose e impacto do destino)', () => {
-    expect(declarations('.hud-prose')['font-family']).toMatch(/var\(--font-sans\)/)
-    expect(declarations('.destination-panel__impact')['font-family']).toMatch(/var\(--font-sans\)/)
   })
 
   it('fora dos tokens não há cor escrita direto (hexadecimal ou rgb) nas regras de componente', () => {
@@ -240,14 +211,9 @@ describe('componentes usam só as classes centrais (sem estilo de superfície du
   })
 })
 
-describe('espaço do cartão e leitura no celular (rodada 3)', () => {
+describe('espaço do cartão', () => {
   it('"Ver painel completo" tem pelo menos 8 px acima, para não encostar na linha de cima', () => {
     expect(toPx(declarations('.destination-card__hint')['margin-top'])).toBeGreaterThanOrEqual(8)
-  })
-
-  it('a leitura de dados no celular abre por um botão de 44 px no canto superior', () => {
-    expect(declarations('.scene-readout-dock').top).toMatch(/0\.75rem/)
-    expect(toPx(declarations('.scene-readout-toggle')['min-height'])).toBeGreaterThanOrEqual(44)
   })
 })
 

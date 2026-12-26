@@ -25,6 +25,8 @@ const PRESENTATION_BY_ID = Object.freeze({
   'milky-way': Object.freeze({ position: [0, -9, -52], radius: 5 }),
 })
 
+export const SUN_POSITION = PRESENTATION_BY_ID.sun.position
+
 export function getSceneDestination(destination) {
   const presentation = PRESENTATION_BY_ID[destination.id]
 

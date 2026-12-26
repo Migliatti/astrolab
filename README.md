@@ -18,7 +18,7 @@ As cinco fases do MVP estão concluídas: catálogo curado, cena 3D navegável, 
 | Viagem de câmera ilustrativa (com opção de pular) e retorno à Terra |
 | Painel de destino progressivo e onboarding com dispensa persistida |
 | Local atual sempre visível, independente da cena 3D |
-| Acabamento visual estilizado e procedural, com ajustes de acessibilidade (redução de movimento, contraste, texto) |
+| Acabamento visual realista e procedural, com interface de vidro líquido, com ajustes de acessibilidade (redução de movimento, contraste, texto) |
 | Testes unitários para busca, texto, conteúdo, viagem e regras de cena |
 
 ## Princípios

@@ -13,18 +13,10 @@ export function readPlatform(globalObject) {
 }
 
 /**
- * A leitura de dados da cena aparece em qualquer plataforma. No celular ela
- * começa recolhida (um botão de toque a abre), para não cobrir a cena nem os
- * controles; os mesmos dados e avisos também estão no painel do destino.
+ * A telemetria da cena só aparece no desktop. No celular ela cobre a cena e
+ * atrapalha a navegação por toque; os mesmos dados e os avisos de escala e de
+ * aparência estão na seção "Dados e fontes" do painel do destino.
  */
-export function readoutStartsCollapsed(platform) {
-  return platform === PLATFORMS.touch
-}
-
-/**
- * Durante uma viagem no celular a leitura de dados sai da tela: o aviso de
- * viagem fica logo abaixo do botão de dados e não pode cobrir a leitura.
- */
-export function isReadoutHiddenDuringTravel(platform, isTravelling) {
-  return platform === PLATFORMS.touch && isTravelling === true
+export function showsSceneReadout(platform) {
+  return platform !== PLATFORMS.touch
 }

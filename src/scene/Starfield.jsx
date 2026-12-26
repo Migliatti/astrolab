@@ -1,14 +1,43 @@
-// Fundo de estrelas: um único `points`, nunca meshes soltas. Não gira e não
-// responde ao ponteiro, então movimento reduzido não tem o que desligar aqui.
+// Fundo do céu: a faixa da Via Láctea em uma esfera distante e as estrelas em
+// um único `points`. Não gira e não responde ao ponteiro, então movimento
+// reduzido não tem o que desligar aqui.
 
+import { useThree } from '@react-three/fiber'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 
+import { getSkyMap } from './planetMap.js'
 import { buildStarfield } from './starfield.js'
 
 const NO_RAYCAST = () => null
 
+const STAR_VERTEX = /* glsl */ `
+attribute float size;
+uniform float pixelRatio;
+varying float vSize;
+varying float vWarmth;
+void main() {
+  vSize = size;
+  vWarmth = fract(size * 91.7);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = (0.7 + size * size * 1.5) * pixelRatio;
+}
+`
+
+const STAR_FRAGMENT = /* glsl */ `
+varying float vSize;
+varying float vWarmth;
+void main() {
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  vec3 color = mix(vec3(0.68, 0.8, 1.0), vec3(1.0, 0.84, 0.66), smoothstep(0.55, 1.0, vWarmth));
+  gl_FragColor = vec4(color, smoothstep(1.0, 0.1, r) * mix(0.35, 1.0, smoothstep(0.4, 1.4, vSize)));
+}
+`
+
 export function Starfield() {
+  const gl = useThree((state) => state.gl)
+  const sky = getSkyMap(gl)
+  const uniforms = useMemo(() => ({ pixelRatio: { value: gl.getPixelRatio() } }), [gl])
   const geometry = useMemo(() => {
     const { positions, sizes } = buildStarfield()
     const geo = new THREE.BufferGeometry()
@@ -18,15 +47,21 @@ export function Starfield() {
   }, [])
 
   return (
-    <points geometry={geometry} raycast={NO_RAYCAST} frustumCulled={false}>
-      <pointsMaterial
-        color="#d6e2ff"
-        size={0.55}
-        sizeAttenuation
-        transparent
-        opacity={0.85}
-        depthWrite={false}
-      />
-    </points>
+    <>
+      <mesh raycast={NO_RAYCAST} frustumCulled={false} renderOrder={-2}>
+        <sphereGeometry args={[400, 48, 32]} />
+        <meshBasicMaterial map={sky} side={THREE.BackSide} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <points geometry={geometry} raycast={NO_RAYCAST} frustumCulled={false} renderOrder={-1}>
+        <shaderMaterial
+          vertexShader={STAR_VERTEX}
+          fragmentShader={STAR_FRAGMENT}
+          uniforms={uniforms}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    </>
   )
 }
