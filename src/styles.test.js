@@ -79,7 +79,6 @@ describe('alvos de toque (WCAG 2.5.8; Apple HIG: 44 pt)', () => {
     for (const selector of [
       'button',
       '.destination-panel__close',
-      '.formula__toggle',
       '.destination-card__hint',
       '.destination-card--open .destination-card__tab',
       '.travel-status button',
@@ -101,7 +100,7 @@ describe('gestos no celular', () => {
   })
 
   it('painéis que rolam não passam a rolagem para a página', () => {
-    for (const selector of ['.destination-panel__body', '.nav-sidebar', '.settings-panel']) {
+    for (const selector of ['.destination-panel__body', '.nav-sidebar', '.settings-panel', '.investigation']) {
       expect(declarations(selector)['overscroll-behavior'], selector).toBe('contain')
     }
   })
@@ -179,7 +178,7 @@ describe('contraste dos tokens do HUD sobre o fundo real (overlay sobre cena esc
 describe('componentes usam só as classes centrais (sem estilo de superfície duplicado)', () => {
   const surfaces = [
     '.destination-card', '.destination-panel', '.nav-sidebar', '.scene-readout',
-    '.travel-status', '.hover-label', '.body-label', '.onboarding', '.settings-panel',
+    '.investigation', '.travel-status', '.hover-label', '.body-label', '.onboarding', '.settings-panel',
   ]
 
   it('nenhum componente de superfície declara fundo ou moldura próprios', () => {

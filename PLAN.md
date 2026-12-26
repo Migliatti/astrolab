@@ -18,7 +18,6 @@ Criar uma experiência 3D pt-BR de exploração científica e contemplativa da V
 - Busca local com sugestões e aliases simples.
 - Viagem de câmera opcional, pulável e configurável.
 - Painel progressivo de destino: Conhecer, Entender a física, Curiosidades e história, Dados e fontes.
-- Fórmulas opcionais, contextualizadas com os valores do astro selecionado.
 - Dados científicos persistentes do destino selecionado.
 - Onboarding opcional, ajuda, som ambiente, configurações e opções de acessibilidade.
 - Persistência local apenas para preferências.
@@ -59,7 +58,7 @@ A cena consome o estado da aplicação e o conteúdo curado. Nenhuma informaçã
    - **Verificação:** fluxos manuais de marcador, busca, viagem, pulo e retorno.
 
 4. **Conteúdo e interface**
-   - Implementar painel de destino, cartão de dados científicos e fórmulas reveladas sob demanda.
+   - Implementar painel de destino e cartão de dados científicos.
    - Adicionar fontes, avisos de escala e onboarding.
    - **Verificação:** revisão manual de todos os destinos e links de fonte.
 
@@ -74,7 +73,7 @@ A cena consome o estado da aplicação e o conteúdo curado. Nenhuma informaçã
 - A pessoa inicia na Terra e navega até qualquer destino do catálogo.
 - Busca e marcadores levam ao destino sem poluir a cena.
 - Cada destino tem conteúdo pt-BR, dados essenciais, curiosidades e fontes confiáveis.
-- Física é explicada sem pré-requisito matemático; fórmulas são opcionais e contextualizadas.
+- Física é explicada sem pré-requisito matemático.
 - A interface funciona em desktop e celular, incluindo controles por toque.
 - Preferências de acessibilidade e som persistem localmente.
 - A aplicação informa toda representação de escala ilustrativa.

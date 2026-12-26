@@ -15,7 +15,7 @@ O mapa usa posições e tamanhos reais, com zoom por camadas da Terra à Via Lá
 3. Destinos podem ser descobertos por marcadores ou buscados no catálogo.
 4. No desktop, passar o mouse em um destino mostra a ação **Ir até lá**; no celular, tocar seleciona o destino e mostra essa ação explicitamente.
 5. A viagem de câmera dura aproximadamente 3–6 segundos, exibe o destino e uma distância ilustrativa, pode ser pulada e pode ser desativada nas configurações.
-6. Ao chegar, o painel do destino abre automaticamente.
+6. Ao chegar, o painel do destino continua fechado; o nome do destino fica à vista e abre o painel.
 
 ## Onboarding
 
@@ -42,8 +42,6 @@ Ordem do conteúdo:
 2. Frase de impacto curta.
 3. **Conhecer**: explicação acessível sobre o objeto e sua importância.
 4. **Entender a física**: explicação em linguagem comum dos fenômenos relevantes ao objeto.
-   - Fórmulas ficam ocultas por padrão.
-   - Quando solicitadas, usam valores e variáveis do próprio destino, acompanhadas de explicação em linguagem simples.
 5. **Curiosidades e história**: descoberta, observação, nomenclatura, mitologia e cultura, missões, recordes e fenômenos notáveis quando aplicáveis.
 6. **Dados e fontes**: dados essenciais, fontes científicas e aviso de escala ilustrativa.
 
@@ -54,10 +52,18 @@ O cartão persistente de **Dados científicos** no canto inferior esquerdo mostr
 - A busca usa apenas o catálogo estático e curado do MVP; não consulta serviços externos.
 - A lupa é fixa. No desktop abre uma janela flutuante; no celular, um painel inferior.
 - Resultados filtram enquanto a pessoa digita e apresentam nome, tipo, região, descrição breve e **Ir até lá**.
-- Antes da digitação, há sugestões de destinos.
+- Antes da digitação, a lista mostra todos os destinos do catálogo, agrupados por região.
 - São aceitos aliases populares simples, como “buraco negro” para Sagittarius A*.
 - Destinos principais são sugeridos desde o começo. Outros marcadores aparecem por proximidade.
 - Marcadores distantes minimizam ou se ocultam; regiões densas agrupam marcadores até a aproximação.
+
+## Investigação
+
+- Um caso opcional, “O sinal da sonda”, traz cinco mensagens. Cada uma descreve um lugar do mapa sem dizer o nome.
+- A pessoa explora, seleciona um destino e responde **É aqui**. Errar nunca pune: traz uma resposta sobre o lugar escolhido. Pistas são pedidas uma a uma.
+- Acertar leva até o lugar e explica o que ele tem de especial; a última mensagem fecha a história.
+- Não há pontos, ranking nem sequência diária. A sonda é ficção e isso é dito na tela; os dados são os do catálogo.
+- O convite pode ser recusado, e o caso começa de novo por **Navegação**. O progresso não é guardado entre visitas.
 
 ## Interface persistente
 
@@ -100,7 +106,7 @@ Alpha Centauri, Sirius, Betelgeuse, Nebulosa de Órion, Nebulosa do Caranguejo, 
 ## Fora do escopo do MVP
 
 - Laboratórios e simulações científicas interativas;
-- jornadas guiadas;
+- novos casos de investigação, além do primeiro;
 - notícias ou conteúdo externo em tempo real;
 - contas, nuvem, destinos salvos e retomada de sessão;
 - busca na web.

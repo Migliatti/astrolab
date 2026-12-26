@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { getSuggestedDestinations, searchDestinations } from '../utils/search.js'
+import { DESTINATION_GROUPS } from '../content/destinationGroups.js'
+import { searchDestinations } from '../utils/search.js'
 
 export function NavSidebar({
   destinations,
@@ -12,6 +13,7 @@ export function NavSidebar({
   onSelectDestination,
   onConfirmTravel,
   onReturnToEarth,
+  onInvestigate,
 }) {
   const [query, setQuery] = useState('')
   const toggleRef = useRef(null)
@@ -24,9 +26,12 @@ export function NavSidebar({
     wasOpenRef.current = isOpen
   }, [isOpen])
 
-  const visibleDestinations = query.trim()
-    ? searchDestinations(destinations, query)
-    : getSuggestedDestinations(destinations)
+  const groups = query.trim()
+    ? [{ label: 'Resultados', items: searchDestinations(destinations, query) }]
+    : DESTINATION_GROUPS.map(({ label, ids }) => ({
+        label,
+        items: ids.map((id) => destinations.find((destination) => destination.id === id)),
+      }))
 
   function handleRowClick(destinationId) {
     if (destinationId === selectedId) {
@@ -75,23 +80,34 @@ export function NavSidebar({
             placeholder="Busque um destino"
             aria-label="Buscar destino"
           />
+          {onInvestigate && (
+            <button type="button" className="nav-sidebar__investigate" onClick={onInvestigate}>
+              Investigar o sinal da sonda
+            </button>
+          )}
           <div className="nav-sidebar__results" aria-live="polite">
-            {visibleDestinations.length > 0 ? visibleDestinations.map((destination) => {
-              const isSelected = destination.id === selectedId
+            {groups[0].items.length > 0 ? groups.map(({ label, items }) => (
+              <section key={label} className="nav-sidebar__group" aria-label={label}>
+                <h2 className="hud-label">{label}</h2>
+                {items.map((destination) => {
+                  const isSelected = destination.id === selectedId
+                  const canTravel = isSelected && destination.id !== currentLocationId
 
-              return (
-                <button
-                  type="button"
-                  key={destination.id}
-                  className="nav-sidebar__row"
-                  aria-current={isSelected ? 'true' : undefined}
-                  onClick={() => handleRowClick(destination.id)}
-                >
-                  <span>{destination.name}</span>
-                  <small>{isSelected ? 'Toque de novo para viajar' : destination.type}</small>
-                </button>
-              )
-            }) : (
+                  return (
+                    <button
+                      type="button"
+                      key={destination.id}
+                      className="nav-sidebar__row"
+                      aria-current={isSelected ? 'true' : undefined}
+                      onClick={() => handleRowClick(destination.id)}
+                    >
+                      <span>{destination.name}</span>
+                      <small>{canTravel ? 'Toque de novo para viajar' : destination.type}</small>
+                    </button>
+                  )
+                })}
+              </section>
+            )) : (
               <p className="search-empty hud-label">Nenhum destino do catálogo corresponde a esta busca.</p>
             )}
           </div>

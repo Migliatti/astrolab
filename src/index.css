@@ -400,6 +400,21 @@ button[data-primary]:hover {
   margin: 0.9rem 0;
 }
 
+.nav-sidebar__group {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.nav-sidebar__group h2 {
+  margin: 0.7rem 1.1rem 0.2rem;
+}
+
+.nav-sidebar__investigate {
+  width: 100%;
+  margin-top: 0.6rem;
+  color: var(--hud-accent);
+}
+
 .nav-sidebar__row {
   display: grid;
   gap: 0.1rem;
@@ -481,6 +496,74 @@ button[data-primary]:hover {
 .scene-readout__notice {
   margin: 0.6rem 0 0;
   font-size: 0.72rem;
+}
+
+.scene-readout__notice summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.scene-readout__notice p {
+  margin: 0 0 0.4rem;
+}
+
+/* ---------- Investigação ---------- */
+
+.investigation {
+  position: fixed;
+  z-index: 3;
+  top: calc(1rem + 44px + 0.5rem);
+  right: 1rem;
+  width: min(23rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 11rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem;
+  font-size: 0.85rem;
+  transform-origin: top right;
+}
+
+/* O foco vem por código, só para o leitor de tela; os botões seguem com contorno. */
+.investigation:focus-visible {
+  outline: none;
+}
+
+.investigation__header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.investigation__header h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.05rem;
+}
+
+.investigation__message {
+  margin: 0.6rem 0;
+  font-size: 0.95rem;
+}
+
+.investigation .hud-label {
+  margin: 0.4rem 0;
+}
+
+.investigation__reply,
+.investigation__signal {
+  margin: 0.6rem 0;
+  color: var(--hud-accent);
+}
+
+.investigation__reply:empty {
+  display: none;
+}
+
+.investigation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
 }
 
 /* ---------- Camadas do mapa ---------- */
@@ -629,8 +712,7 @@ button[data-primary]:hover {
   line-height: 1.15;
 }
 
-.destination-panel__close,
-.formula__toggle {
+.destination-panel__close {
   min-height: 44px;
 }
 
@@ -676,18 +758,6 @@ button[data-primary]:hover {
 .destination-panel__notice {
   font-size: 0.72rem;
   font-style: italic;
-}
-
-.formula__content {
-  margin-top: 0.6rem;
-  padding: 0.9rem 1rem;
-  background: var(--hud-fill);
-  border-radius: var(--hud-radius-inner);
-}
-
-.formula__expression {
-  color: var(--hud-accent);
-  font-size: 1.1rem;
 }
 
 /* ---------- Onboarding e configurações ---------- */
@@ -949,6 +1019,22 @@ button[data-primary]:hover {
     width: auto;
     max-height: var(--sheet-card-height);
     overflow: hidden;
+  }
+
+  /* A investigação ocupa o lugar do cartão, que ela mesma abre em "Ficha". */
+  .investigation {
+    top: auto;
+    right: 0.75rem;
+    bottom: calc(0.75rem + 44px + 0.5rem + 0.6rem);
+    left: 0.75rem;
+    width: auto;
+    max-height: 45dvh;
+    padding: 0.8rem 1.1rem;
+    transform-origin: bottom;
+  }
+
+  .investigation ~ .destination-card {
+    display: none;
   }
 
   .destination-card__facts > :nth-child(n + 3) {

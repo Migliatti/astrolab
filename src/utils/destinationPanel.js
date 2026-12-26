@@ -17,7 +17,6 @@ export function buildDestinationPanel(destination) {
         id: 'physics',
         title: 'Entender a física',
         explanation: destination.physics.explanation,
-        formula: destination.physics.formula ?? null,
       },
       {
         id: 'curiosities',

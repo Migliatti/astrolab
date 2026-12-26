@@ -113,36 +113,6 @@ describe('validateCatalogue', () => {
     )
   })
 
-  it('validates an optional contextualized formula', () => {
-    const physics = {
-      explanation: 'A gravidade depende da massa e do raio.',
-      formula: { expression: '', variables: [], interpretation: '' },
-    }
-
-    expect(validateCatalogue([makeDestination({ physics })])).toEqual(
-      expect.arrayContaining([
-        'earth: physics.formula.expression must be a non-empty string',
-        'earth: physics.formula.variables must have at least one item',
-        'earth: physics.formula.interpretation must be a non-empty string',
-      ]),
-    )
-  })
-
-  it('requires complete descriptions for each formula variable', () => {
-    const physics = {
-      explanation: 'A gravidade depende da massa e do raio.',
-      formula: {
-        expression: 'g = GM / r²',
-        variables: [{ symbol: '', meaning: 'massa', value: '' }],
-        interpretation: 'A aceleração aumenta com a massa e diminui com a distância.',
-      },
-    }
-
-    expect(validateCatalogue([makeDestination({ physics })])).toContain(
-      'earth: physics.formula.variables[0] must have a non-empty symbol, meaning and value',
-    )
-  })
-
   it('reports an unknown category', () => {
     expect(validateCatalogue([makeDestination({ category: 'comet' })])).toContain(
       'earth: "category" must be one of planet, dwarf-planet, moon, star, star-system, nebula, black-hole, galactic-region',
