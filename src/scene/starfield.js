@@ -4,7 +4,7 @@ export const STARFIELD_SEED = 20260917
 
 // Orçamento único de pontos do fundo, dimensionado para celular. Qualquer
 // ajuste de desempenho acontece aqui, e em nenhum outro lugar.
-export const STARFIELD_COUNT = 1400
+export const STARFIELD_COUNT = 2000
 
 // Bem além do destino mais distante do catálogo (Via Láctea, em z = -52), para
 // que o fundo nunca colida com um corpo navegável.

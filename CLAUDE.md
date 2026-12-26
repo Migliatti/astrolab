@@ -1,10 +1,10 @@
-# CLAUDE.md — Kepler Lab
+# CLAUDE.md — Astrolab
 
 Este é o arquivo primário de instruções do projeto. `AGENTS.md` apenas aponta para cá.
 
 ## Projeto
 
-Kepler Lab é uma experiência web 3D didática, em pt-BR, para explorar a Via Láctea e seus destinos cósmicos. O escopo funcional está em [`specs/product-spec.md`](./specs/product-spec.md) e o plano de implementação em [`PLAN.md`](./PLAN.md).
+Astrolab é uma experiência web 3D didática, em pt-BR, para explorar a Via Láctea e seus destinos cósmicos. O escopo funcional está em [`specs/product-spec.md`](./specs/product-spec.md) e o plano de implementação em [`PLAN.md`](./PLAN.md).
 
 Stack: React 19 + Vite, Three.js via @react-three/fiber e @react-three/drei, Vitest, Oxlint. Requer Node.js 22.12+ ou 24+.
 
@@ -55,7 +55,8 @@ Antes de declarar uma mudança concluída, execute `npm test`, `npm run build` e
 - Nomes claros em inglês no código; textos de interface em português (pt-BR).
 - Evitar mutação de objetos de estado; retornar novos objetos.
 - Tratar explicitamente conteúdo ausente, fontes indisponíveis e representações de escala ilustrativa.
-- Não introduzir texturas hiperrealistas ou modelos pesados; o acabamento 3D é estilizado e procedural (ver Fase 5 do plano).
+- O acabamento 3D é realista e procedural: mapas e materiais são gerados em shader, sem baixar texturas ou modelos pesados.
+- A interface usa painéis de vidro líquido (tokens `--hud-*` em `src/index.css`, lente em `src/utils/liquidGlass.js`). O texto precisa manter contraste AA sobre o vidro, e o alto contraste desliga o efeito.
 
 ## Estado atual
 

@@ -5,7 +5,7 @@
 import { ellipseOutline } from '../sphericalPatch.js'
 
 function storm(id, longitude, latitude, length, width, fill, rotation = 0) {
-  return { id, outline: ellipseOutline(longitude, latitude, length, width, rotation), fill }
+  return { id, outline: ellipseOutline(longitude, latitude, length, width, rotation), fill, opacity: 0.75 }
 }
 
 export const GIANT_SURFACES = Object.freeze({

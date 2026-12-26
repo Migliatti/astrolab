@@ -10,7 +10,7 @@ import { buildHaloPixels } from './haloGradient.js'
 
 const NO_RAYCAST = () => null
 const HALO_TEXTURE_SIZE = 128
-const HALO_TEXTURE = new THREE.DataTexture(
+export const HALO_TEXTURE = new THREE.DataTexture(
   buildHaloPixels(HALO_TEXTURE_SIZE),
   HALO_TEXTURE_SIZE,
   HALO_TEXTURE_SIZE,

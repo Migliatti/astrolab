@@ -7,7 +7,7 @@ function FactList({ facts }) {
     <dl className="destination-panel__facts">
       {facts.map(({ label, value }) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt className="hud-label">{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -27,12 +27,12 @@ function Formula({ formula, isRevealed, onToggle }) {
           <dl className="destination-panel__facts">
             {formula.variables.map(({ symbol, meaning, value }) => (
               <div key={symbol}>
-                <dt>{symbol} — {meaning}</dt>
+                <dt className="hud-label">{symbol}: {meaning}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
           </dl>
-          <p>{formula.interpretation}</p>
+          <p className="hud-prose">{formula.interpretation}</p>
         </div>
       )}
     </div>
@@ -42,11 +42,11 @@ function Formula({ formula, isRevealed, onToggle }) {
 function SectionBody({ section, isRevealed, onToggleFormula }) {
   switch (section.id) {
     case 'overview':
-      return <p>{section.overview}</p>
+      return <p className="hud-prose">{section.overview}</p>
     case 'physics':
       return (
         <>
-          <p>{section.explanation}</p>
+          <p className="hud-prose">{section.explanation}</p>
           {section.formula && (
             <Formula formula={section.formula} isRevealed={isRevealed} onToggle={onToggleFormula} />
           )}
@@ -55,11 +55,11 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
     case 'curiosities':
       return (
         <>
-          <p>{section.history}</p>
+          <p className="hud-prose">{section.history}</p>
           <dl className="destination-panel__facts">
             {section.curiosities.map(({ topic, label, text }) => (
               <div key={topic}>
-                <dt>{label}</dt>
+                <dt className="hud-label">{label}</dt>
                 <dd>{text}</dd>
               </div>
             ))}
@@ -73,13 +73,13 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
           <ul className="destination-panel__sources">
             {section.sources.map(({ title, publisher, url }) => (
               <li key={url}>
-                <a href={url} target="_blank" rel="noreferrer">{title}</a> — {publisher}
+                <a href={url} target="_blank" rel="noreferrer">{title}</a> <span className="hud-label">{publisher}</span>
               </li>
             ))}
           </ul>
-          <p className="destination-panel__notice" role="note">{section.scaleNotice}</p>
+          <p className="destination-panel__notice hud-prose" role="note">{section.scaleNotice}</p>
           {section.appearanceNotice && (
-            <p className="destination-panel__notice" role="note">{section.appearanceNotice}</p>
+            <p className="destination-panel__notice hud-prose" role="note">{section.appearanceNotice}</p>
           )}
         </>
       )
@@ -91,6 +91,13 @@ function SectionBody({ section, isRevealed, onToggleFormula }) {
 export function DestinationPanel({ destination, panel, onExpand, onCollapse, onToggleFormula }) {
   const bodyRef = useRef(null)
   const cardRef = useRef(null)
+  const tabRef = useRef(null)
+  const headingRef = useRef(null)
+  const hintRef = useRef(null)
+  // Qual controle abriu o painel ('tab' ou 'hint'). Guardar o nó não serve:
+  // ao expandir o cartão desmonta, e o nó antigo sai do DOM.
+  const openerRef = useRef(null)
+  const previousModeRef = useRef(panel.mode)
   const [isSummaryOpen, setIsSummaryOpen] = useState(false)
   const [summaryDestinationId, setSummaryDestinationId] = useState(destination.id)
   const content = buildDestinationPanel(destination)
@@ -107,6 +114,26 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
       ?.scrollIntoView({ block: 'start' })
   }, [panel.mode, panel.focusSectionId, destination.id])
 
+  // Foco entra no painel ao abrir e volta ao controle que o abriu (o resumo
+  // 'Ver painel completo' ou a aba do destino) ao fechar, por Fechar ou Esc.
+  useEffect(() => {
+    const previousMode = previousModeRef.current
+    previousModeRef.current = panel.mode
+
+    if (panel.mode === 'expanded' && previousMode !== 'expanded') {
+      headingRef.current?.focus({ preventScroll: true })
+    }
+    if (panel.mode === 'card' && previousMode === 'expanded') {
+      const target = openerRef.current === 'hint' && hintRef.current ? hintRef.current : tabRef.current
+      target?.focus()
+    }
+  }, [panel.mode])
+
+  function expand(opener) {
+    openerRef.current = opener
+    onExpand()
+  }
+
   useEffect(() => {
     if (panel.mode !== 'card' || !isSummaryOpen) return
 
@@ -122,14 +149,15 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
     return (
       <div
         ref={cardRef}
-        className={`destination-surface destination-card${isSummaryOpen ? ' destination-card--open' : ''}`}
+        className={`destination-surface destination-card hud-surface${isSummaryOpen ? ' destination-card--open' : ''}`}
         onMouseEnter={() => setIsSummaryOpen(true)}
         onMouseLeave={() => setIsSummaryOpen(false)}
       >
         <button
+          ref={tabRef}
           type="button"
           className="destination-card__tab"
-          onClick={() => (isSummaryOpen ? onExpand() : setIsSummaryOpen(true))}
+          onClick={() => (isSummaryOpen ? expand('tab') : setIsSummaryOpen(true))}
         >
           {content.header.name}
         </button>
@@ -138,12 +166,12 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
             <span className="destination-card__facts">
               {destination.facts.map(({ label, value }) => (
                 <span key={label} className="destination-card__fact">
-                  <span>{label}</span>
+                  <span className="hud-label">{label}</span>
                   <strong>{value}</strong>
                 </span>
               ))}
             </span>
-            <button type="button" className="destination-card__hint" onClick={onExpand}>
+            <button ref={hintRef} type="button" className="destination-card__hint" onClick={() => expand('hint')}>
               Ver painel completo
             </button>
           </div>
@@ -153,11 +181,11 @@ export function DestinationPanel({ destination, panel, onExpand, onCollapse, onT
   }
 
   return (
-    <aside className="destination-surface destination-panel" aria-label={`Painel de ${content.header.name}`}>
+    <aside className="destination-surface destination-panel hud-surface hud-surface--solid" aria-label={`Painel de ${content.header.name}`}>
       <header className="destination-panel__header">
         <div>
-          <p className="destination-panel__meta">{content.header.type} · {content.header.region}</p>
-          <h2>{content.header.name}</h2>
+          <p className="destination-panel__meta hud-label">{content.header.type}, {content.header.region}</p>
+          <h2 ref={headingRef} tabIndex={-1}>{content.header.name}</h2>
         </div>
         <button type="button" className="destination-panel__close" onClick={onCollapse}>
           Fechar

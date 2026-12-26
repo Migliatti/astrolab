@@ -18,7 +18,7 @@ function deepFreeze(value) {
   return Object.freeze(value)
 }
 
-const NEUTRAL = Object.freeze({ spin: 0, halo: null, particles: null, ring: null })
+const NEUTRAL = Object.freeze({ spin: 0, halo: null, particles: null, ring: null, art: null })
 
 const CATEGORY_PROFILES = deepFreeze({
   planet: {
@@ -33,25 +33,28 @@ const CATEGORY_PROFILES = deepFreeze({
   'star-system': {
     color: '#ffd66b', emissive: '#7a4a08', transparent: false, opacity: 1, spin: 0.02,
     halo: { scale: 2.2, opacity: 0.3, color: '#ffe9a8' },
+    art: { type: 'star', accent: '#e07a1f', seed: 5, scale: 4 },
   },
   star: {
     color: '#ffe38a', emissive: '#9d5d08', transparent: false, opacity: 1, spin: 0.02,
     halo: { scale: 2.4, opacity: 0.34, color: '#fff3c4' },
+    art: { type: 'star', accent: '#d9560f', seed: 1, scale: 5 },
   },
   nebula: {
     color: '#b37aff', emissive: '#3a1769', transparent: true, opacity: 0.72, spin: 0.012,
     halo: { scale: 1.9, opacity: 0.22, color: '#c9a2ff' },
+    art: { type: 'nebula', accent: '#4a6bff', seed: 2, scale: 1.5 },
     particles: { count: 180, spread: 2.6, color: '#d8bcff', drift: 0.06, shape: 'cloud' },
   },
   'galactic-region': {
     color: '#6181cf', emissive: '#141c57', transparent: true, opacity: 0.68, spin: 0.008,
     halo: { scale: 1.7, opacity: 0.18, color: '#9db4ff' },
+    art: { type: 'galaxy', accent: '#ffd9a6', seed: 4 },
     particles: { count: 220, spread: 3.2, color: '#b9c9ff', drift: 0.04, shape: 'disc' },
   },
   'black-hole': {
     color: '#ffb04a', emissive: '#6f2800', transparent: false, opacity: 1, spin: 0.3,
-    halo: { scale: 1.5, opacity: 0.26, color: '#ffc27a' },
-    particles: { count: 260, spread: 2.4, color: '#ffd7a0', drift: 0.12, shape: 'disc' },
+    halo: { scale: 4.4, opacity: 0.16, color: '#ff9a4a' },
   },
 })
 
@@ -61,7 +64,7 @@ const CATEGORY_PROFILES = deepFreeze({
 const OVERRIDES_BY_ID = deepFreeze({
   sun: {
     color: '#ffcf5c', emissive: '#ff9a13',
-    halo: { scale: 3.2, opacity: 0.42, color: '#ffd166' },
+    halo: { scale: 3.6, opacity: 0.75, color: '#ffb347' },
   },
   'alpha-centauri': {
     color: '#ffe0a8', emissive: '#a8720f',
@@ -70,24 +73,30 @@ const OVERRIDES_BY_ID = deepFreeze({
   sirius: {
     color: '#dfe9ff', emissive: '#4a6ba8',
     halo: { scale: 2.6, opacity: 0.4, color: '#dbe9ff' },
+    art: { type: 'star', accent: '#7fa8ff', seed: 9, scale: 6 },
   },
   betelgeuse: {
     color: '#ff7a4a', emissive: '#8c2b08',
     halo: { scale: 3.0, opacity: 0.32, color: '#ff8a5c' },
+    // Supergigante: poucas células de convecção, enormes.
+    art: { type: 'star', accent: '#8a1c05', seed: 13, scale: 1.6 },
   },
   'orion-nebula': {
     color: '#ff9ac4', emissive: '#6d1b48',
-    halo: { scale: 2.0, opacity: 0.24, color: '#ffb6d4' },
+    halo: { scale: 2.0, opacity: 0.12, color: '#ffb6d4' },
+    art: { type: 'nebula', accent: '#5b6dff', seed: 6, scale: 1.3 },
     particles: { count: 220, spread: 2.8, color: '#ffd0e4', drift: 0.05, shape: 'cloud' },
   },
   'crab-nebula': {
     color: '#8fb8ff', emissive: '#1f3a78',
-    halo: { scale: 1.9, opacity: 0.24, color: '#a8c8ff' },
+    halo: { scale: 1.9, opacity: 0.12, color: '#a8c8ff' },
+    art: { type: 'nebula', accent: '#ff7a45', seed: 21, scale: 2.4 },
     particles: { count: 200, spread: 2.5, color: '#c6dcff', drift: 0.07, shape: 'cloud' },
   },
   'galactic-center': {
     color: '#ffc98f', emissive: '#7a3d0a',
-    halo: { scale: 1.9, opacity: 0.24, color: '#ffd9ae' },
+    halo: { scale: 1.9, opacity: 0.16, color: '#ffd9ae' },
+    art: { type: 'nebula', accent: '#ff7d3a', seed: 34, scale: 1.8, core: 0.1 },
     particles: { count: 280, spread: 2.9, color: '#ffe3c0', drift: 0.05, shape: 'disc' },
   },
   'milky-way': {

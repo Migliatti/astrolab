@@ -1,4 +1,4 @@
-# AGENTS.md — Kepler Lab
+# AGENTS.md — Astrolab
 
 As instruções do projeto estão em [`CLAUDE.md`](./CLAUDE.md), o arquivo primário para qualquer agente que trabalhe neste repositório. Leia-o antes de qualquer mudança.
 

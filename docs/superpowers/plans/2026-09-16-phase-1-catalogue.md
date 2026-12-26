@@ -2,7 +2,7 @@
 
 > **Para agentes de implementação:** SUB-SKILL OBRIGATÓRIA: use `superpowers:subagent-driven-development` (recomendado) ou `superpowers:executing-plans` para executar este plano tarefa por tarefa. As etapas usam caixas de seleção (`- [ ]`) para acompanhamento.
 
-**Objetivo:** concluir a fundação de conteúdo do Kepler Lab com os 22 destinos previstos, conteúdo progressivo em pt-BR, dados científicos citados, busca local e validação automatizada independente de React e WebGL.
+**Objetivo:** concluir a fundação de conteúdo do Astrolab com os 22 destinos previstos, conteúdo progressivo em pt-BR, dados científicos citados, busca local e validação automatizada independente de React e WebGL.
 
 **Arquitetura:** `src/content/` contém somente dados e validação pura; `src/utils/` contém normalização e busca pura. Cada destino implementa um contrato único consumido futuramente pela interface e pela cena, sem importar React, Three.js, DOM ou APIs do navegador.
 

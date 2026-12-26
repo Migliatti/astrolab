@@ -10,8 +10,6 @@ export function SceneCanvas({ children, travel, sceneDestinations, onTravelCompl
     <Canvas camera={{ position: EARTH_CAMERA_POSITION, fov: 48 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#03050c']} />
       <Starfield />
-      <ambientLight intensity={0.45} />
-      <directionalLight position={[8, 12, 10]} intensity={1.2} />
       {children}
       <CameraTraveller
         travel={travel}

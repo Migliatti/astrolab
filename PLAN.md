@@ -1,4 +1,4 @@
-# Plano de implementação — Kepler Lab MVP
+# Plano de implementação — Astrolab MVP
 
 ## Status
 

@@ -1,248 +1,151 @@
-// Reusable r3f body surface in the "flat illustrated" art direction: a graded
-// sphere, flat filled land with a darker outline, and a thin atmosphere rim.
-//
-// It draws two kinds of land. `patches` are outlines in geographic coordinates
-// ([longitude, latitude] degrees) — that is how the Earth gets real continents,
-// via buildEarthPatches() in earthSurface.js. `continents` are the procedural
-// blobs, for bodies whose surface only needs to read as texture.
-//
-// Usage:
-//   <PlanetSurface radius={radius} patches={buildEarthPatches()} gradient="poles" />
-//   <PlanetSurface radius={radius} craters={[{ center: [-0.75, -0.2, 0.4], r: 0.045 }]} />
-//
-// The component is decoration only: nothing here answers the raycaster, so the
-// caller keeps a single interaction mesh and pointer handling stays in one place.
+// Corpo com superfície: esfera iluminada a partir do mapa assado em
+// planetMap.js, com relevo, brilho do mar, nuvens e uma casca de atmosfera.
+// É só decoração: nada aqui responde ao raycaster.
 
-import { useMemo } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { buildOutlineSegments, buildPatchGeometry } from './sphericalPatch.js'
-import { buildRibbonGeometry } from './ribbon.js'
-import { bandStops } from './latitudeBands.js'
-import { resolveContinents } from './continents.js'
+import { getCloudMap, getPlanetMap } from './planetMap.js'
 
 const NO_RAYCAST = () => null
+const ATMOSPHERE_SCALE = 1.045
 
-function tangentBasis(normal) {
-  const up = Math.abs(normal.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)
-  const u = up.clone().cross(normal).normalize()
-  const v = normal.clone().cross(u).normalize()
-  return { u, v }
+const VERTEX = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormalW;
+varying vec3 vNorthW;
+varying vec3 vPositionW;
+void main() {
+  vUv = uv;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vPositionW = world.xyz;
+  vNormalW = normalize(mat3(modelMatrix) * normal);
+  vNorthW = normalize(mat3(modelMatrix) * vec3(0.0, 1.0, 0.0));
+  gl_Position = projectionMatrix * viewMatrix * world;
 }
+`
 
-function blobPoints(count, baseR, jitter, seed) {
-  const pts = []
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2
-    const r = baseR * (1 - jitter + jitter * Math.abs(Math.sin(a * 2.3 + seed) + Math.cos(a * 1.7 + seed * 1.3)) * 0.5)
-    pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r })
+const SURFACE_FRAGMENT = /* glsl */ `
+uniform sampler2D map, clouds;
+uniform vec2 texel;
+uniform vec3 light, air;
+uniform float relief, airAmount, water, cloudShift, highlight;
+varying vec2 vUv;
+varying vec3 vNormalW, vNorthW, vPositionW;
+void main() {
+  vec3 N = normalize(vNormalW);
+  vec3 V = normalize(cameraPosition - vPositionW);
+  vec3 east = normalize(cross(vNorthW, N) + 1e-5);
+  vec3 north = cross(N, east);
+
+  vec4 ground = texture2D(map, vUv);
+  float dx = texture2D(map, vUv + vec2(texel.x, 0.0)).a - texture2D(map, vUv - vec2(texel.x, 0.0)).a;
+  float dy = texture2D(map, vUv + vec2(0.0, texel.y)).a - texture2D(map, vUv - vec2(0.0, texel.y)).a;
+  vec3 bumped = normalize(N - relief * (dx * east + dy * north));
+
+  vec3 color = pow(ground.rgb, vec3(2.2));
+  float facing = dot(N, light);
+  float day = smoothstep(-0.15, 0.3, facing);
+  float diffuse = max(dot(bumped, light), 0.0) * day;
+
+  if (water > 0.0) {
+    float sea = 1.0 - smoothstep(0.0, 0.1, ground.a);
+    float glint = pow(max(dot(N, normalize(light + V)), 0.0), 180.0);
+    color += sea * glint * vec3(1.0, 0.86, 0.66) * 0.45;
+    vec2 at = vUv + vec2(cloudShift, 0.0);
+    float shade = texture2D(clouds, at + vec2(0.004, -0.003)).a;
+    float cloud = texture2D(clouds, at).a;
+    color *= 1.0 - shade * 0.45;
+    color = mix(color, vec3(0.92), cloud * 0.9);
+    diffuse = mix(diffuse, max(facing, 0.0), cloud);
   }
-  return pts
+
+  vec3 lit = color * (diffuse * 1.3 + 0.025 + highlight * 0.12);
+  // Ar na borda: mais espesso onde se olha de raspão, e só no lado do dia.
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  lit = mix(lit, air * (day * 1.25), clamp(rim * airAmount, 0.0, 0.85));
+  gl_FragColor = vec4(lit, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`
+
+const AIR_FRAGMENT = /* glsl */ `
+uniform vec3 light, air;
+uniform float amount;
+varying vec3 vNormalW, vPositionW;
+void main() {
+  vec3 V = normalize(cameraPosition - vPositionW);
+  vec3 N = normalize(vNormalW);
+  // Zero na borda da casca, um onde ela encontra o disco do planeta.
+  float depth = clamp(-dot(N, V) / 0.29, 0.0, 1.0);
+  float day = smoothstep(-0.35, 0.6, dot(N, light));
+  gl_FragColor = vec4(air * 1.5, pow(depth, 2.4) * day * amount);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`
+
+function uniformsFrom(values) {
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))
 }
 
-function buildBlob(radius, centerDir, points2D, lift) {
-  const normal = centerDir.clone().normalize()
-  const { u, v } = tangentBasis(normal)
-  const dir = new THREE.Vector3()
-  const verts = points2D.map((p) => {
-    dir.copy(normal).addScaledVector(u, p.x).addScaledVector(v, p.y).normalize()
-    return dir.clone().multiplyScalar(radius + lift)
+export function PlanetSurface({ id, radius, light, surface, relief, highlighted, moving }) {
+  const gl = useThree((state) => state.gl)
+  const surfaceRef = useRef(null)
+  const hasClouds = id === 'earth'
+  const air = surface.showAtmosphere === false ? 0 : Math.min(1, 0.45 + surface.atmosphereOpacity * 1.6)
+
+  const { ground, shell } = useMemo(() => {
+    const map = getPlanetMap(gl, id)
+    const color = new THREE.Color(surface.atmosphereColor ?? surface.oceanHigh)
+    const direction = new THREE.Vector3(...light)
+    return {
+      ground: uniformsFrom({
+        map,
+        clouds: hasClouds ? getCloudMap(gl) : null,
+        texel: new THREE.Vector2(1 / map.image.width, 1 / map.image.height),
+        light: direction,
+        air: color,
+        relief,
+        airAmount: air,
+        water: hasClouds ? 1 : 0,
+        cloudShift: 0,
+        highlight: 0,
+      }),
+      shell: uniformsFrom({ light: direction, air: color, amount: air }),
+    }
+  }, [gl, id, surface, light, relief, air, hasClouds])
+
+  useFrame((_, delta) => {
+    const uniforms = surfaceRef.current?.uniforms
+    if (!uniforms) return
+    uniforms.highlight.value = highlighted ? 1 : 0
+    if (hasClouds && moving) uniforms.cloudShift.value = (uniforms.cloudShift.value - delta * 0.0016) % 1
   })
 
-  const centroid = new THREE.Vector3()
-  verts.forEach((p) => centroid.add(p))
-  centroid.divideScalar(verts.length).normalize().multiplyScalar(radius + lift)
-
-  const positions = []
-  for (let i = 0; i < verts.length; i++) {
-    const a = verts[i]
-    const b = verts[(i + 1) % verts.length]
-    positions.push(centroid.x, centroid.y, centroid.z, a.x, a.y, a.z, b.x, b.y, b.z)
-  }
-  const fillGeo = new THREE.BufferGeometry()
-  fillGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  fillGeo.computeVertexNormals()
-
-  const linePositions = []
-  verts.forEach((p) => linePositions.push(p.x, p.y, p.z))
-  const lineGeo = new THREE.BufferGeometry()
-  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3))
-
-  return { fillGeo, lineGeo }
-}
-
-function buildCraterRing(radius, centerDir, r) {
-  const normal = centerDir.clone().normalize()
-  const { u, v } = tangentBasis(normal)
-  const dir = new THREE.Vector3()
-  const positions = []
-  for (let i = 0; i <= 24; i++) {
-    const a = (i / 24) * Math.PI * 2
-    dir.copy(normal).addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r).normalize()
-    const p = dir.clone().multiplyScalar(radius + 0.004 * radius)
-    positions.push(p.x, p.y, p.z)
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
-  return geo
-}
-
-function buildPatchFill(radius, patch, lift) {
-  if (patch.fill === null) return null
-  // Uma fita é um traço comprido e estreito — uma lineae, uma fratura — e não
-  // cabe no limite de extensão de um patch preenchido.
-  return patch.ribbon
-    ? buildRibbonGeometry(radius, patch.outline, { widthDegrees: patch.ribbon, lift })
-    : buildPatchGeometry(radius, patch.outline, { lift })
-}
-
-export function PlanetSurface({
-  radius = 1,
-  oceanLow = '#0d2e3f',
-  oceanHigh = '#2f7a8c',
-  gradient = 'latitude',
-  bands,
-  landFill = '#7fa563',
-  landLine = '#2c4321',
-  craterLine = '#0a1a22',
-  orbitLine = '#bcd7e6',
-  patches = [],
-  continents,
-  craters = [],
-  orbitRings = [],
-  showAtmosphere = true,
-  atmosphereColor,
-  atmosphereOpacity = 0.08,
-}) {
-  const blobs = useMemo(() => resolveContinents(continents), [continents])
-
-  const sphereGeo = useMemo(() => {
-    const geo = new THREE.SphereGeometry(radius, 96, 64)
-    const pos = geo.attributes.position
-    const colors = new Float32Array(pos.count * 3)
-    const low = new THREE.Color(oceanLow)
-    const high = new THREE.Color(oceanHigh)
-    const tmp = new THREE.Color()
-    const from = new THREE.Color()
-
-    for (let i = 0; i < pos.count; i++) {
-      const height = pos.getY(i) / radius
-
-      if (bands) {
-        // Faixas por latitude: é assim que Júpiter e Netuno ganham bandas sem
-        // textura nenhuma.
-        const latitude = (Math.asin(Math.min(1, Math.max(-1, height))) * 180) / Math.PI
-        const stops = bandStops(bands, latitude)
-        from.set(stops.from)
-        tmp.copy(from).lerp(new THREE.Color(stops.to), stops.t)
-      } else {
-        // 'poles' grada do equador para fora, que é como um globo ilustrado se
-        // lê; 'latitude' grada do sul para o norte.
-        const t = gradient === 'poles'
-          ? Math.pow(Math.abs(height), 0.9)
-          : Math.pow((height + 1) / 2, 0.85)
-        tmp.copy(low).lerp(high, t)
-      }
-
-      colors[i * 3] = tmp.r
-      colors[i * 3 + 1] = tmp.g
-      colors[i * 3 + 2] = tmp.b
-    }
-
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-    return geo
-  }, [radius, oceanLow, oceanHigh, gradient, bands])
-
-  const surfacePatches = useMemo(
-    () =>
-      patches.map((patch) => {
-        const lift = radius * (patch.liftFactor ?? 0.02)
-        return {
-          ...patch,
-          fillGeo: buildPatchFill(radius, patch, lift),
-          lineGeos: patch.line
-            ? buildOutlineSegments(radius, patch.outline, { lift: lift + radius * 0.002, breaks: patch.breaks })
-            : [],
-        }
-      }),
-    [radius, patches]
-  )
-
-  const blobGeos = useMemo(
-    () =>
-      blobs.map((c) =>
-        buildBlob(radius, new THREE.Vector3(...c.center), blobPoints(c.points, c.baseR, c.jitter, c.seed), radius * 0.025)
-      ),
-    [radius, blobs]
-  )
-
-  const craterRings = useMemo(
-    () => craters.map((c) => buildCraterRing(radius, new THREE.Vector3(...c.center), c.r)),
-    [radius, craters]
-  )
-
   return (
-    <group>
-      <mesh castShadow receiveShadow geometry={sphereGeo} raycast={NO_RAYCAST}>
-        <meshStandardMaterial vertexColors roughness={0.85} metalness={0.02} />
+    // Um quarto de volta: o meridiano zero do mapa fica em +Z, como em
+    // latLonToVector3.
+    <group rotation={[0, -Math.PI / 2, 0]}>
+      <mesh raycast={NO_RAYCAST}>
+        <sphereGeometry args={[radius, 96, 64]} />
+        <shaderMaterial ref={surfaceRef} vertexShader={VERTEX} fragmentShader={SURFACE_FRAGMENT} uniforms={ground} />
       </mesh>
-
-      {showAtmosphere && (
-        <mesh scale={1.035} raycast={NO_RAYCAST}>
-          <sphereGeometry args={[radius, 48, 32]} />
-          <meshBasicMaterial
-            color={atmosphereColor ?? oceanHigh}
-            transparent
-            opacity={atmosphereOpacity}
+      {air > 0 && (
+        <mesh scale={ATMOSPHERE_SCALE} raycast={NO_RAYCAST}>
+          <sphereGeometry args={[radius, 64, 48]} />
+          <shaderMaterial
+            vertexShader={VERTEX}
+            fragmentShader={AIR_FRAGMENT}
+            uniforms={shell}
             side={THREE.BackSide}
+            transparent
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
           />
         </mesh>
       )}
-
-      {surfacePatches.map((patch) => (
-        <group key={patch.id}>
-          {patch.fill !== null && (
-            <mesh geometry={patch.fillGeo} raycast={NO_RAYCAST}>
-              <meshStandardMaterial
-                color={patch.fill ?? landFill}
-                roughness={0.95}
-                metalness={0}
-                side={THREE.DoubleSide}
-                transparent={(patch.opacity ?? 1) < 1}
-                opacity={patch.opacity ?? 1}
-              />
-            </mesh>
-          )}
-          {patch.lineGeos.map((geometry, index) => (
-            <line key={index} geometry={geometry} raycast={NO_RAYCAST}>
-              <lineBasicMaterial color={patch.line} transparent opacity={0.85} />
-            </line>
-          ))}
-        </group>
-      ))}
-
-      {blobGeos.map((p, i) => (
-        <group key={i}>
-          <mesh geometry={p.fillGeo} raycast={NO_RAYCAST}>
-            <meshStandardMaterial color={landFill} roughness={0.95} metalness={0} side={THREE.DoubleSide} />
-          </mesh>
-          <lineLoop geometry={p.lineGeo} raycast={NO_RAYCAST}>
-            <lineBasicMaterial color={landLine} />
-          </lineLoop>
-        </group>
-      ))}
-
-      {craterRings.map((geo, i) => (
-        <line key={i} geometry={geo} raycast={NO_RAYCAST}>
-          <lineBasicMaterial color={craterLine} transparent opacity={0.4} />
-        </line>
-      ))}
-
-      {orbitRings.map((r, i) => (
-        <mesh key={i} rotation-x={Math.PI / 2 + r.tilt} raycast={NO_RAYCAST}>
-          <ringGeometry args={[radius * r.scale - radius * 0.002, radius * r.scale, 128, 1]} />
-          <meshBasicMaterial color={orbitLine} transparent opacity={0.3} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
     </group>
   )
 }

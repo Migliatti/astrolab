@@ -21,4 +21,4 @@ disponível nesta sessão remota; arquivos funcionam em qualquer ambiente
 - writing-plans
 - writing-skills
 
-`verify` é skill próprio do Kepler Lab, não faz parte do superpowers.
+`verify` é skill próprio do Astrolab, não faz parte do superpowers.

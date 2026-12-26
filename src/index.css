@@ -1,29 +1,71 @@
+/* Inter hospedada no projeto (OFL 1.1), sem depender da fonte do sistema. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-600.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* Tokens centrais. Todo componente usa estes nomes; nenhum valor de cor ou
+   moldura aparece fora daqui. O material é vidro: pouca cor, a cena desfocada e
+   escurecida atrás, luz na borda. styles.test.js mede o contraste do texto
+   mesmo com o Sol inteiro atrás do painel. */
 :root {
   --color-bg: #05070f;
-  --color-text: #e8ecf8;
-  --color-text-muted: #9aa3bd;
-  --color-accent: #ffe38a;
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --color-text: #f2f6ff;
+  --color-accent: #ffe2a6;
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --sheet-card-height: 7.5rem;
 
-  /* Vidro dos painéis. Alto contraste redefine estes tokens em vez de
-     reescrever cada painel. */
+  --hud-text: #f2f6ff;
+  --hud-muted: #cdd8ec;
+  --hud-accent: var(--color-accent);
+  --hud-link: #b5daff;
+  --hud-frame: rgb(214 229 255 / 20%);
+  --hud-bg: rgb(26 38 66 / 56%);
+  --hud-bg-solid: rgb(20 30 54 / 74%);
+  --hud-fill: rgb(196 218 255 / 9%);
+  --hud-fill-hover: rgb(196 218 255 / 17%);
+  --hud-primary: rgb(236 243 255 / 92%);
+  --hud-primary-hover: rgb(255 255 255 / 100%);
+  --hud-backdrop: rgb(2 4 10 / 34%);
+  --hud-glint: rgb(206 226 255 / 16%);
+  --hud-blur: blur(7px) saturate(175%) brightness(55%);
+  /* Luz na borda: forte em cima à esquerda, um eco embaixo à direita. */
+  --hud-rim:
+    inset 1px 1px 1px -0.5px rgb(255 255 255 / 62%),
+    inset -1px -1px 1px -0.5px rgb(196 220 255 / 36%),
+    inset 0 0 14px rgb(190 214 255 / 9%),
+    0 14px 40px rgb(0 0 0 / 34%);
+  --hud-radius: 28px;
+  --hud-radius-inner: 18px;
+
+  /* Mola: passa um pouco do ponto e assenta. */
+  --spring: linear(0, 0.18 7%, 0.62 19%, 0.93 30%, 1.04 40%, 1.05 48%, 1.01 65%, 0.997 80%, 1);
+
   --root-font-size: 18px;
-  --glass-bg: rgb(3 9 23 / 72%);
-  --glass-bg-strong: rgb(3 9 23 / 88%);
-  --glass-bg-solid: rgb(3 9 23 / 95%);
-  --glass-bg-hover: rgb(10 22 48 / 80%);
-  --glass-backdrop: rgb(2 4 10 / 55%);
-  --glass-border: rgb(113 131 169 / 60%);
-  --glass-border-soft: rgb(113 131 169 / 50%);
-  --glass-blur: blur(14px);
 
   color-scheme: dark;
+  interpolate-size: allow-keywords;
   font: var(--root-font-size)/1.5 var(--font-sans);
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Sem desfoque não há o que escureça a cena: o fundo vira quase opaco. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --hud-bg: rgb(12 20 40 / 92%);
+    --hud-bg-solid: rgb(12 20 40 / 96%);
+  }
 }
 
 /* Texto maior: só a raiz muda; tudo que usa unidades relativas acompanha. */
@@ -31,19 +73,16 @@
   --root-font-size: 21px;
 }
 
-/* Alto contraste não introduz paleta nova: tira a translucidez, que é o que
-   atrapalha a legibilidade sobre a cena, e aproxima o texto secundário do
-   primário. */
+/* Alto contraste: sem vidro, borda mais clara. Redefine tokens; nenhum
+   componente muda. */
 :root[data-contrast='high'] {
-  --color-text-muted: #ccd5ea;
-  --glass-bg: rgb(2 5 14 / 97%);
-  --glass-bg-strong: rgb(2 5 14 / 99%);
-  --glass-bg-solid: rgb(2 5 14 / 100%);
-  --glass-bg-hover: rgb(12 26 56 / 100%);
-  --glass-backdrop: rgb(1 2 6 / 82%);
-  --glass-border: rgb(178 196 228 / 95%);
-  --glass-border-soft: rgb(178 196 228 / 80%);
-  --glass-blur: none;
+  --hud-frame: rgb(178 196 228 / 95%);
+  --hud-bg: rgb(2 5 14 / 97%);
+  --hud-bg-solid: rgb(2 5 14 / 100%);
+  --hud-backdrop: rgb(1 2 6 / 82%);
+  --hud-glint: transparent;
+  --hud-rim: none;
+  --hud-blur: none;
 }
 
 *,
@@ -59,6 +98,19 @@ body,
   overflow: hidden;
 }
 
+/* Texto só para leitor de tela (o título Astrolab não aparece na tela). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .exploration-scene,
 .exploration-scene canvas {
   display: block;
@@ -71,25 +123,181 @@ body,
   height: 100dvh;
 }
 
-button,
-input {
-  font: inherit;
+/* A tela 3D cuida dos próprios gestos (girar, zoom, deslocar). O !important é
+   necessário: o OrbitControls grava touch-action inline (auto) ao desmontar. */
+.exploration-scene canvas {
+  touch-action: none !important;
 }
 
+/* ---------- Classes centrais do HUD ---------- */
+
+/* Vidro sobre a cena: painéis, avisos, rótulos e os botões soltos. */
+.hud-surface,
+.hud-button {
+  color: var(--hud-text);
+  background:
+    radial-gradient(circle 11rem at var(--glint-x, 22%) var(--glint-y, -10%), var(--hud-glint), transparent),
+    var(--hud-bg);
+  border: 1px solid var(--hud-frame);
+  border-radius: var(--hud-radius);
+  box-shadow: var(--hud-rim);
+  -webkit-backdrop-filter: var(--hud-blur);
+  backdrop-filter: var(--hud-blur);
+}
+
+/* A borda dobra a cena; liquidGlass.js mede cada peça e liga a lente. */
+:root:not([data-contrast='high']) [data-lens] {
+  backdrop-filter: var(--glass-lens) var(--hud-blur);
+}
+
+/* O painel surge do canto em que vive, como uma gota que se abre. */
+.hud-surface {
+  animation: glass-in 520ms var(--spring) backwards;
+}
+
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+
+/* Botão dentro do vidro: só um véu claro, sem um segundo vidro. */
 button {
   min-height: 44px;
-  border: 1px solid #7183a9;
-  border-radius: 0.4rem;
-  color: #f7faff;
-  background: #12264d;
+  padding: 0.4rem 1rem;
+  font: 500 0.8rem/1.3 var(--font-sans);
+  color: var(--hud-text);
+  background: var(--hud-fill);
+  border: 1px solid transparent;
+  border-radius: 999px;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: scale 420ms var(--spring), background-color 160ms ease;
 }
 
-button:hover,
-button:focus-visible {
-  outline: 2px solid #ffe38a;
+button:hover {
+  background-color: var(--hud-fill-hover);
+}
+
+button:active {
+  scale: 0.94;
+}
+
+.hud-button {
+  border-radius: 999px;
+}
+
+.hud-button:hover {
+  background-color: var(--hud-bg);
+  scale: 1.04;
+}
+
+.hud-button:active {
+  scale: 0.95;
+}
+
+/* A ação principal de um diálogo: vidro claro, texto escuro. */
+button[data-primary] {
+  color: var(--color-bg);
+  background: var(--hud-primary);
+}
+
+button[data-primary]:hover {
+  background: var(--hud-primary-hover);
+}
+
+/* Rótulo pequeno: metadados, legendas, rótulos de dados. */
+.hud-label {
+  font-size: 0.72rem;
+  color: var(--hud-muted);
+}
+
+.hud-prose {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+}
+
+.hud-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 1.1rem;
+  font: 0.85rem var(--font-sans);
+  color: var(--hud-text);
+  background: var(--hud-fill);
+  border: 1px solid var(--hud-frame);
+  border-radius: 999px;
+}
+
+.hud-input::placeholder {
+  color: var(--hud-muted);
+  opacity: 1;
+}
+
+/* Mais cor no vidro: listas e textos longos. */
+.hud-surface--solid {
+  background-color: var(--hud-bg-solid);
+}
+
+/* Fundo de diálogo: escurece a cena atrás do diálogo. */
+.hud-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--hud-backdrop);
+}
+
+/* Foco do teclado: um só contorno, na cor de destaque. */
+:where(button, input, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--hud-accent);
   outline-offset: 2px;
 }
+
+/* Superfícies do navegador no tema: seleção, cursor, controles nativos e
+   barra de rolagem. */
+::selection {
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
+:root {
+  accent-color: var(--color-accent);
+  caret-color: var(--color-accent);
+  scrollbar-color: var(--hud-frame) transparent;
+  scrollbar-width: thin;
+}
+
+:root[data-reduced-motion='on'] *,
+:root[data-reduced-motion='on'] *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- Controles fixos do topo (desktop) e barra do celular ---------- */
+
+.site-header {
+  position: fixed;
+  z-index: 4;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  display: flex;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.site-header > * {
+  pointer-events: auto;
+}
+
+.site-header nav {
+  margin-right: auto;
+}
+
+/* ---------- Aviso de viagem e rótulo de passagem ---------- */
 
 .travel-status {
   position: fixed;
@@ -97,24 +305,18 @@ button:focus-visible {
   top: 1rem;
   left: 50%;
   margin: 0;
-  padding: 0.3rem 0.6rem;
-  transform: translateX(-50%);
-  border: 1px solid #7183a9;
+  padding: 0 0.4rem 0 1.2rem;
   border-radius: 999px;
-  color: #f1f5ff;
-  background: var(--glass-bg-strong);
-  font-size: 0.75rem;
+  translate: -50%;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 
 .travel-status button {
-  min-height: auto;
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.5rem;
-  border: none;
-  color: #ffe38a;
+  min-height: 44px;
+  margin-left: 0.4rem;
+  color: var(--hud-accent);
   background: none;
-  text-decoration: underline;
 }
 
 .hover-label {
@@ -126,12 +328,9 @@ button:focus-visible {
   gap: 0.1rem;
   justify-items: center;
   margin: 0;
-  padding: 0.35rem 1rem;
-  transform: translateX(-50%);
-  border: 1px solid #7183a9;
+  padding: 0.4rem 1.5rem;
   border-radius: 999px;
-  color: #f1f5ff;
-  background: var(--glass-bg-strong);
+  translate: -50%;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -141,79 +340,80 @@ button:focus-visible {
   font-size: 1.05rem;
 }
 
-.hover-label span {
-  color: #c8d5ee;
+/* Rótulo do corpo, desenhado na cena (BodyLabel). */
+.body-label {
+  display: block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
   font-size: 0.72rem;
+  white-space: nowrap;
+  user-select: none;
 }
 
-.nav-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
+/* ---------- Navegação ---------- */
 
 .nav-sidebar {
   position: fixed;
   z-index: 4;
-  top: 0;
-  left: 0;
-  width: min(20rem, 88vw);
-  height: 100dvh;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  width: min(21rem, calc(100vw - 1.5rem));
   overflow: auto;
-  padding: 4rem 1rem 1rem;
-  border-right: 1px solid #7183a9;
-  color: #f1f5ff;
-  background: var(--glass-bg-solid);
-  font-size: 0.78rem;
+  overscroll-behavior: contain;
+  padding: 1.1rem;
+  font-size: 0.85rem;
+  transform-origin: 3rem 1.5rem;
+}
+
+.nav-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
 }
 
 .nav-sidebar__location {
-  margin: 0 0 0.75rem;
+  margin: 0;
 }
 
-.nav-sidebar input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid #7183a9;
-  border-radius: 0.4rem;
-  color: var(--color-text);
-  background: #050b1b;
-}
-
-.nav-sidebar input:focus-visible {
-  outline: 2px solid #ffe38a;
-  outline-offset: 2px;
+.nav-sidebar__close {
+  flex: none;
 }
 
 .nav-sidebar__results {
   display: grid;
-  gap: 0.4rem;
-  margin: 1rem 0;
+  gap: 0.2rem;
+  margin: 0.9rem 0;
 }
 
 .nav-sidebar__row {
   display: grid;
   gap: 0.1rem;
   justify-items: start;
-  padding: 0.5rem 0.7rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--hud-radius-inner);
+  background-color: transparent;
   text-align: left;
 }
 
 .nav-sidebar__row small {
-  color: #c8d5ee;
-  font-size: 0.68rem;
+  color: var(--hud-muted);
+  font-size: 0.72rem;
+  font-weight: 400;
 }
 
-.nav-sidebar__row[aria-pressed='true'] {
-  border-color: #ffe38a;
+.nav-sidebar__row:hover {
+  background-color: var(--hud-fill);
 }
 
-.nav-sidebar__row[aria-pressed='true'] small {
-  color: #ffe38a;
+.nav-sidebar__row[aria-current='true'] {
+  background-color: var(--hud-fill-hover);
+}
+
+.nav-sidebar__row[aria-current='true'] small {
+  color: var(--hud-accent);
 }
 
 .nav-sidebar__return {
@@ -222,103 +422,108 @@ button:focus-visible {
 
 .search-empty {
   margin: 0;
-  color: var(--color-text-muted);
   font-size: 0.78rem;
 }
+
+/* ---------- Leitura de dados da cena ---------- */
 
 .scene-readout {
   position: fixed;
   z-index: 2;
   bottom: 1rem;
   left: 1rem;
-  max-width: min(22rem, calc(100vw - 2rem));
-  color: rgb(154 163 189 / 45%);
-  font: 0.66rem/1.45 var(--font-mono);
-  letter-spacing: 0.02em;
-  transition: color 200ms ease;
-}
-
-.scene-readout:hover,
-.scene-readout:focus-visible {
-  color: rgb(200 213 238 / 85%);
+  max-width: min(23rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+  font-size: 0.8rem;
+  transform-origin: bottom left;
 }
 
 .scene-readout:focus-visible {
-  outline: 1px dashed rgb(200 213 238 / 40%);
   outline-offset: 4px;
 }
 
+/* Colunas alinhadas: rótulo à esquerda, valor à direita. Texto igual ao do
+   conteúdo; só a apresentação muda. */
 .scene-readout__entries {
   display: grid;
-  gap: 0.05rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.1rem 0.9rem;
   margin: 0;
 }
 
 .scene-readout__entries div {
-  display: flex;
-  gap: 0.6rem;
+  display: contents;
+}
+
+.scene-readout__entries dt,
+.scene-readout__notice {
+  color: var(--hud-muted);
 }
 
 .scene-readout__entries dd {
   margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .scene-readout__notice {
-  margin: 0.3rem 0 0;
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
 }
 
-:root[data-reduced-motion='on'] .scene-readout {
-  transition: none;
-}
+/* ---------- Cartão e painel do destino ---------- */
 
+/* Superfícies de destino: fixas sobre a cena, à direita. */
 .destination-surface {
   position: fixed;
   z-index: 3;
   right: 1rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 0.9rem;
-  color: #f1f5ff;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  transform-origin: bottom right;
 }
 
 .destination-card {
   bottom: 1rem;
+  right: 1rem;
   display: grid;
   gap: 0;
   justify-items: stretch;
   width: min(16rem, calc(100vw - 2rem));
   padding: 0;
   text-align: left;
-  font-size: 0.75rem;
-  transition: gap 150ms ease, padding 150ms ease;
+  font-size: 0.8rem;
+  overflow: hidden;
 }
 
 .destination-card--open {
-  gap: 0.6rem;
-  padding: 0.9rem 1rem;
+  padding: 0.5rem 1.3rem 0.6rem;
 }
 
 .destination-card__tab {
   width: 100%;
   min-height: 44px;
-  padding: 0.6rem 1rem;
-  border: none;
-  border-radius: 0.9rem;
-  font-size: 1rem;
+  padding: 0.6rem 1.3rem;
+  background: transparent;
+  font-size: 1.05rem;
   font-weight: 600;
   text-align: left;
-  background: transparent;
 }
 
 .destination-card--open .destination-card__tab {
-  padding: 0;
-  min-height: 0;
+  padding: 0.4rem 0;
+  min-height: 44px;
 }
 
-.destination-card:hover,
-.destination-card:focus-within {
-  background: var(--glass-bg-hover);
+/* O resumo escorre para dentro do cartão em vez de aparecer de uma vez. */
+.destination-card__summary {
+  overflow: hidden;
+  animation: pour 460ms var(--spring) backwards;
+}
+
+@keyframes pour {
+  from {
+    height: 0;
+    opacity: 0;
+  }
 }
 
 .destination-card__facts {
@@ -331,28 +536,15 @@ button:focus-visible {
   gap: 0.05rem;
 }
 
-.destination-card__fact span {
-  color: var(--color-text-muted);
-  font-size: 0.66rem;
-}
-
 .destination-card__fact strong {
   font-weight: 500;
 }
 
 .destination-card__hint {
   width: 100%;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  color: #ffe38a;
-  background: transparent;
-  font-size: 0.68rem;
-  text-align: left;
-}
-
-:root[data-reduced-motion='on'] .destination-card {
-  transition: none;
+  min-height: 44px;
+  margin: 0.8rem 0 0.4rem;
+  margin-top: 0.8rem;
 }
 
 .destination-panel {
@@ -360,8 +552,9 @@ button:focus-visible {
   bottom: 1rem;
   display: flex;
   flex-direction: column;
-  width: min(24rem, calc(100vw - 2rem));
-  font-size: 0.82rem;
+  width: min(25rem, calc(100vw - 2rem));
+  overflow: hidden;
+  font-size: 0.85rem;
 }
 
 .destination-panel__header {
@@ -369,58 +562,46 @@ button:focus-visible {
   gap: 1rem;
   align-items: start;
   justify-content: space-between;
-  padding: 1rem 1rem 0.5rem;
+  padding: 1.2rem 1.3rem 0.7rem;
+}
+
+.destination-panel__meta {
+  margin: 0 0 0.2rem;
 }
 
 .destination-panel__header h2 {
   margin: 0;
-  font-size: 1.3rem;
-}
-
-.destination-panel__meta {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.7rem;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .destination-panel__close,
 .formula__toggle {
-  min-height: 36px;
-  padding: 0.2rem 0.7rem;
-  font-size: 0.72rem;
+  min-height: 44px;
 }
 
 .destination-panel__body {
   overflow: auto;
-  padding: 0 1rem 1rem;
+  overscroll-behavior: contain;
+  padding: 0 1.3rem 1.3rem;
 }
 
 .destination-panel__impact {
-  color: #ffe38a;
-  font-size: 0.95rem;
+  margin: 0 0 0.6rem;
+  color: var(--hud-accent);
+  font-size: 1rem;
 }
 
 .destination-panel__section h3 {
-  margin: 1.2rem 0 0.4rem;
-  color: #c8d5ee;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.destination-panel__section p {
-  margin: 0 0 0.6rem;
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1rem;
 }
 
 .destination-panel__facts {
   display: grid;
   gap: 0.45rem;
   margin: 0 0 0.6rem;
-}
-
-.destination-panel__facts dt {
-  color: var(--color-text-muted);
-  font-size: 0.7rem;
 }
 
 .destination-panel__facts dd {
@@ -433,69 +614,45 @@ button:focus-visible {
 }
 
 .destination-panel__sources a {
-  color: #9fd0ff;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--hud-link);
 }
 
 .destination-panel__notice {
-  color: var(--color-text-muted);
   font-size: 0.72rem;
   font-style: italic;
 }
 
 .formula__content {
   margin-top: 0.6rem;
-  padding: 0.7rem;
-  border: 1px solid var(--glass-border-soft);
-  border-radius: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--hud-fill);
+  border-radius: var(--hud-radius-inner);
 }
 
 .formula__expression {
-  color: #ffe38a;
-  font: 1.05rem var(--font-mono);
+  color: var(--hud-accent);
+  font-size: 1.1rem;
 }
 
-.help-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  right: 1rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
-
-.onboarding-backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--glass-backdrop);
-}
+/* ---------- Onboarding e configurações ---------- */
 
 .onboarding {
   width: min(28rem, 100%);
-  padding: 1.5rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  color: #f1f5ff;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  padding: 1.7rem;
 }
 
 .onboarding h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.5rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-.onboarding p {
-  margin: 0 0 0.6rem;
-  font-size: 0.9rem;
-}
-
-.onboarding .onboarding__progress {
-  color: var(--color-text-muted);
-  font-size: 0.7rem;
+.onboarding__progress {
+  margin: 0 0 0.4rem;
 }
 
 .onboarding__actions {
@@ -506,45 +663,17 @@ button:focus-visible {
   margin-top: 1.25rem;
 }
 
-.onboarding__actions button {
-  padding: 0.4rem 0.9rem;
-  font-size: 0.8rem;
-}
-
 .onboarding__skip {
   margin-right: auto;
-  border-color: transparent;
   background: transparent;
-}
-
-.settings-toggle {
-  position: fixed;
-  z-index: 3;
-  top: 1rem;
-  right: 6.2rem;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.78rem;
-}
-
-.settings-backdrop {
-  position: fixed;
-  z-index: 10;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--glass-backdrop);
 }
 
 .settings-panel {
   width: min(30rem, 100%);
   max-height: min(42rem, 90dvh);
   overflow-y: auto;
-  padding: 1.2rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 1rem;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
+  overscroll-behavior: contain;
+  padding: 1.4rem;
 }
 
 .settings-panel__header {
@@ -556,92 +685,178 @@ button:focus-visible {
 
 .settings-panel__header h2 {
   margin: 0;
-  font-size: 1.1rem;
-}
-
-.settings-panel__close {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
 }
 
 .settings-group {
   margin: 1rem 0 0;
-  padding: 0.7rem 0.9rem 0.9rem;
-  border: 1px solid var(--glass-border-soft);
-  border-radius: 0.7rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--hud-fill);
+  border: 0;
+  border-radius: var(--hud-radius-inner);
 }
 
 .settings-group legend {
-  padding: 0 0.4rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  float: left;
+  width: 100%;
+  padding: 0.2rem 0;
+  font-weight: 600;
 }
 
 .settings-option {
+  clear: both;
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
   min-height: 44px;
   padding: 0.25rem 0;
-  font-size: 0.92rem;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 
+.settings-option + .settings-option {
+  margin-top: 0.5rem;
+}
+
 .settings-option input {
-  margin-top: 0.35rem;
+  margin: 0.15rem 0 0;
   width: 1.1rem;
   height: 1.1rem;
-  accent-color: var(--color-accent);
   flex: none;
+}
+
+/* Liga e desliga como interruptor. */
+.settings-option input[type='checkbox'] {
+  display: grid;
+  flex: none;
+  align-content: center;
+  width: 2.7rem;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0.15rem;
+  appearance: none;
+  background: var(--hud-fill-hover);
+  border: 1px solid var(--hud-muted);
+  border-radius: 999px;
+  transition: background-color 200ms ease;
+}
+
+.settings-option input[type='checkbox']::before {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--hud-text);
+  border-radius: 50%;
+  transition: translate 420ms var(--spring);
+}
+
+.settings-option input[type='checkbox']:checked {
+  background: var(--color-accent);
+}
+
+.settings-option input[type='checkbox']:checked::before {
+  background: var(--color-bg);
+  translate: 1.1rem;
 }
 
 .settings-option small {
   display: block;
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  color: var(--hud-muted);
 }
 
 .settings-group__note {
   margin: 0.4rem 0 0;
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  color: var(--hud-muted);
 }
 
-.body-label {
-  display: block;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  white-space: nowrap;
-  color: var(--color-text);
-  background: var(--glass-bg-strong);
-  user-select: none;
-}
+/* ---------- Mobile: barra de controles no rodapé e cartão acima dela ---------- */
 
 @media (max-width: 700px) {
-  .nav-sidebar {
-    width: 100%;
-  }
-
-  .nav-toggle {
-    top: 0.75rem;
-    left: 0.75rem;
-  }
-
-  .destination-surface {
+  /* Uso com uma mão: Navegação, Configurações e Ajuda vão para uma barra fixa
+     no rodapé. O cartão do destino fica logo acima dela. A barra é um
+     contêiner flex, então os três botões nunca se sobrepõem em 360 px. */
+  .site-header {
+    top: auto;
     right: 0.75rem;
     bottom: 0.75rem;
+    left: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0.25rem;
+  }
+
+  .site-header nav {
+    display: flex;
+    margin: 0;
+  }
+
+  /* Uma só peça de vidro para os três botões. Fica em um pseudo-elemento: no
+     próprio header, o desfoque prenderia a navegação (fixed) dentro dele. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-frame);
+    border-radius: 999px;
+    box-shadow: var(--hud-rim);
+    -webkit-backdrop-filter: var(--hud-blur);
+    backdrop-filter: var(--hud-blur);
+  }
+
+  .site-header .hud-button {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none !important; /* vence a lente, em janela estreita */
+  }
+
+  .travel-status {
+    top: 0.75rem;
+    z-index: 3;
+  }
+
+  /* Com o cartão aberto, o resumo e o "Ver painel completo" crescem para cima
+     em vez de ficarem cortados. */
+  .destination-card.destination-card--open {
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Em telas estreitas com ponteiro fino, a leitura sobe acima da barra. */
+  .scene-readout {
+    bottom: 7.5rem;
+  }
+
+  .nav-sidebar {
+    right: 0.75rem;
+    width: auto;
+    transform-origin: 3rem 100%;
+  }
+
+  .destination-surface,
+  .destination-card,
+  .destination-panel {
+    right: 0.75rem;
+  }
+
+  .destination-card,
+  .destination-panel {
     left: 0.75rem;
   }
 
   .destination-card {
+    bottom: calc(0.75rem + 44px + 0.5rem + 0.6rem);
     top: auto;
     width: auto;
     max-height: var(--sheet-card-height);
     overflow: hidden;
-    transform: none;
   }
 
   .destination-card__facts > :nth-child(n + 3) {
@@ -650,21 +865,11 @@ button:focus-visible {
 
   .destination-panel {
     top: 35dvh;
+    bottom: calc(0.75rem + 44px + 0.5rem + 0.6rem);
     width: auto;
   }
 
-  .help-toggle {
-    top: 0.75rem;
-    right: 0.75rem;
-  }
-
-  .settings-toggle {
-    top: 0.75rem;
-    right: 5.4rem;
-    padding: 0.35rem 0.55rem;
-  }
-
-  /* Em celular o painel não cobre a cena inteira. */
+  /* Em celular o painel de configurações não cobre a cena inteira. */
   .settings-panel {
     width: 100%;
     max-height: 80dvh;

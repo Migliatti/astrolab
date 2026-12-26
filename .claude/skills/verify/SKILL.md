@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Executa a verificação obrigatória do Kepler Lab (npm test, npm run build, npm run lint) em sequência e reporta o resultado real. Use antes de declarar qualquer mudança concluída, antes de commitar e ao validar trabalho de subagentes.
+description: Executa a verificação obrigatória do Astrolab (npm test, npm run build, npm run lint) em sequência e reporta o resultado real. Use antes de declarar qualquer mudança concluída, antes de commitar e ao validar trabalho de subagentes.
 ---
 
 # /verify — verificação obrigatória
