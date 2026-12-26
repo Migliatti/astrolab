@@ -1,4 +1,5 @@
-export const SCALE_NOTICE = 'Posições e tamanhos são ilustrativos para permitir a exploração, assim como a luz e o detalhe das superfícies.'
+export const SCALE_NOTICE =
+  'Posições e tamanhos em escala real, com os planetas onde estão hoje. De longe, os astros viram marcadores ampliados. Os anéis medem a distância até o astro no centro deles. São ilustrativos a luz, as superfícies, a extensão do Centro Galáctico, as órbitas circulares das luas e o ponto em que estão as de Júpiter e Saturno.'
 
 export const BLACK_HOLE_NOTICE =
   'O disco dobrado sobre a sombra é uma simulação simplificada e ilustrativa do efeito de lente gravitacional.'

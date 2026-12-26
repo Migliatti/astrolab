@@ -1,13 +1,13 @@
 export function createPanelState() {
-  return { mode: 'card', focusSectionId: null, revealedFormulaIds: [] }
+  return { mode: 'card', revealedFormulaIds: [] }
 }
 
-export function expandPanel(state, focusSectionId) {
-  return { ...state, mode: 'expanded', focusSectionId }
+export function expandPanel(state) {
+  return { ...state, mode: 'expanded' }
 }
 
 export function collapsePanel(state) {
-  return { ...state, mode: 'card', focusSectionId: null }
+  return { ...state, mode: 'card' }
 }
 
 export function toggleFormula(state, destinationId) {

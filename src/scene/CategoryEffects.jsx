@@ -18,6 +18,7 @@ function seedFromId(id) {
 
 export function CategoryEffects({ id, radius, particles }) {
   const groupRef = useRef(null)
+  const materialRef = useRef(null)
 
   const geometry = useMemo(() => {
     if (!particles) return null
@@ -38,6 +39,8 @@ export function CategoryEffects({ id, radius, particles }) {
   // `drift` já vem zerado do perfil sob movimento reduzido: não há segunda
   // regra aqui, só a consequência.
   useFrame((_, delta) => {
+    // O tamanho de um ponto não acompanha a escala do grupo sozinho.
+    if (groupRef.current) materialRef.current.size = radius * 0.06 * groupRef.current.parent.scale.x
     if (groupRef.current && particles?.drift) {
       groupRef.current.rotation.y += particles.drift * delta
     }
@@ -49,6 +52,7 @@ export function CategoryEffects({ id, radius, particles }) {
     <group ref={groupRef}>
       <points geometry={geometry} raycast={NO_RAYCAST}>
         <pointsMaterial
+          ref={materialRef}
           map={HALO_TEXTURE}
           color={particles.color}
           size={radius * 0.06}

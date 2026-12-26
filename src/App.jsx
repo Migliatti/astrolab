@@ -132,6 +132,8 @@ function App() {
         onConfirmTravel={handleTravelTo}
         travel={travel}
         onTravelComplete={handleTravelComplete}
+        travelMode={preferences.travel}
+        showLayers={!isNavOpen}
         labels={preferences.labels}
         reducedMotion={reducedMotion}
       />
@@ -139,7 +141,7 @@ function App() {
       <DestinationPanel
         destination={selectedDestination}
         panel={panel}
-        onExpand={() => setPanel((current) => expandPanel(current, 'data'))}
+        onExpand={() => setPanel(expandPanel)}
         onCollapse={() => setPanel(collapsePanel)}
         onToggleFormula={() => setPanel((current) => toggleFormula(current, selectedDestination.id))}
       />

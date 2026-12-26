@@ -10,7 +10,6 @@ export function BodyLabel({ name, radius }) {
     <Html
       position={[0, radius * 1.45, 0]}
       center
-      distanceFactor={18}
       zIndexRange={[1, 0]}
       style={{ pointerEvents: 'none' }}
     >

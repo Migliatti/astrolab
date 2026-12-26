@@ -14,56 +14,37 @@ export function getTravelDurationMs(travelMode) {
     : TRAVEL_DURATIONS_MS.full
 }
 
-// Must match OrbitControls' minDistance in SceneCanvas. Framing offsets scaled purely by a
-// destination's illustrative radius can land closer than that limit for small bodies, which makes
-// OrbitControls clamp the camera outward the instant the trip ends — a visible flick unrelated to
-// the destination itself. Flooring the offset at this distance keeps the arrival frame stable.
-export const CAMERA_TRAVEL_MIN_DISTANCE = 5
+// De onde a câmera olha ao chegar: de cima e de frente.
+export const ARRIVAL_DIRECTION = Object.freeze([0, 3 / Math.sqrt(34), 5 / Math.sqrt(34)])
 
-// Subtle elastic ease-out: a fast departure, then a single gentle bounce past the
-// destination before settling. DAMPING is tuned so the measured peak overshoot (~1.4%)
-// stays under CAMERA_TRAVEL_MAX_OVERSHOOT; FREQUENCY makes the curve land exactly on 1.
-const DAMPING = 8
-const FREQUENCY = 1.5 * Math.PI
-export const CAMERA_TRAVEL_MAX_OVERSHOOT = 0.02
-
-export function easeTravelProgress(time) {
-  if (time <= 0) return 0
-  if (time >= 1) return 1
-
-  return 1 - Math.exp(-DAMPING * time) * Math.cos(FREQUENCY * time)
+export function getArrivalView({ position, realRadius }) {
+  return { focus: position, span: realRadius * Math.sqrt(34) }
 }
 
-export function getDestinationCameraPosition({ position: [x, y, z], radius }) {
-  const offset = [0, radius * 3, radius * 5]
-  const length = Math.hypot(...offset)
-  const scale = length > 0 ? Math.max(1, CAMERA_TRAVEL_MIN_DISTANCE / length) : 1
+const lerp = (from, to, amount) => from + (to - from) * amount
 
-  return [x + offset[0] * scale, y + offset[1] * scale, z + offset[2] * scale]
+function ease(from, to, value) {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
+  return t * t * (3 - 2 * t)
 }
 
-function lerpVector(origin, destination, amount) {
-  return origin.map((coordinate, index) => coordinate + (destination[index] - coordinate) * amount)
-}
+// Afasta até a origem e o destino caberem na vista, desloca, e só então
+// aproxima. O zoom é logarítmico: cada camada leva o mesmo tempo.
+export function getFlightView(from, to, progress) {
+  if (progress <= 0) return from
+  if (progress >= 1) return to
 
-export function getCameraPositionAt(origin, destination, progress) {
-  if (progress <= 0) return origin
-  if (progress >= 1) return destination
-
-  return lerpVector(origin, destination, progress)
-}
-
-export function getCameraTravelFrame({ originPosition, originTarget, destination, progress }) {
-  const destinationPosition = getDestinationCameraPosition(destination)
-
-  if (progress >= 1) {
-    return { position: destinationPosition, target: destination.position }
-  }
-
-  const eased = easeTravelProgress(progress)
+  const distance = Math.hypot(...to.focus.map((value, axis) => value - from.focus[axis]))
+  const peak = Math.max(from.span, to.span, distance * 1.2)
+  // Pula a etapa de afastar ou de aproximar quando ela não existe.
+  const time = lerp(peak === from.span ? 0.35 : 0, peak === to.span ? 0.65 : 1, progress)
+  const out = ease(0, 0.45, time)
+  const back = ease(0.55, 1, time)
+  const logSpan = lerp(lerp(Math.log(from.span), Math.log(peak), out), Math.log(to.span), back)
+  const moved = ease(0.35, 0.65, time)
 
   return {
-    position: lerpVector(originPosition, destinationPosition, eased),
-    target: lerpVector(originTarget, destination.position, eased),
+    focus: from.focus.map((value, axis) => lerp(value, to.focus[axis], moved)),
+    span: Math.exp(logSpan),
   }
 }

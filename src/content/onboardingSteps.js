@@ -1,10 +1,12 @@
 const NAVIGATION_PARAGRAPHS = Object.freeze({
   desktop: [
-    'Arraste com o mouse para girar a vista, use a roda para aproximar e arraste com o botão direito para deslocar.',
+    'Arraste com o mouse para girar a vista, use a roda para aproximar ou afastar e arraste com o botão direito para deslocar.',
+    'O mapa está em escala real: afaste para passar da Terra ao Sistema Solar, às estrelas e à Via Láctea.',
     'Clique em um astro para selecioná-lo e clique de novo para viajar até ele.',
   ],
   touch: [
-    'Arraste com um dedo para girar a vista, faça pinça para aproximar e arraste com dois dedos para deslocar.',
+    'Arraste com um dedo para girar a vista, faça pinça para aproximar ou afastar e arraste com dois dedos para deslocar.',
+    'O mapa está em escala real: afaste para passar da Terra ao Sistema Solar, às estrelas e à Via Láctea.',
     'Toque em um astro para selecioná-lo e toque de novo para viajar até ele.',
   ],
 })
